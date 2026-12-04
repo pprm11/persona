@@ -4,6 +4,18 @@ A variant of [Explanation](explanation.md) for a reader who must understand a te
 
 Use it when the reader's decision depends on the cause but the reader does not know the system's vocabulary. Keep the standard explanation when the readers are the people who will change the code.
 
+## Choose the variant by the reader
+
+A request for a comic, a strip, panels or a page "like that other one" sets the medium. It does not set the variant. Pick the variant by who reads:
+
+| Reader | Variant | Strip content |
+|---|---|---|
+| Does not know the system (manager, client, operations) | Metaphor strip, blocks 1 to 9 below | One everyday metaphor, real names mapped once |
+| Knows the system (the team that owns or reviews the code) | Technical strip, see [Technical strip](#technical-strip) | The real code path, one state change per panel, no metaphor |
+| Mixed room | Metaphor strip, plus a technical strip inside block 8 | Both, each complete on its own |
+
+When the reader is not stated and the request comes from an engineer about a system they work on, use the technical strip. A metaphor for readers who know the code costs them a translation step and hides the line they need to change.
+
 ## Page order
 
 | # | Block | Content | Rule |
@@ -79,6 +91,40 @@ Give blocks 1 to 7 to a cold reader with no knowledge of the system. The reader 
 
 An engineer, reading block 8 only, can reproduce the test and name the line to change. Record the answers against a key, as in `quality-gates.md`.
 
+## Technical strip
+
+The same page devices (hero, panels, counted marks, proven and probable, fine print, reader build) for readers who know the system. The panels replace the metaphor with the mechanism itself.
+
+**Page order.** Hero with the defect in one or two sentences using real names. Then, for each defect, these blocks in order:
+
+1. A setup paragraph that names the components the strip uses.
+2. The strip.
+3. Counted marks.
+4. The proven and probable callout.
+5. Where it is in the code: file, function and the deciding line.
+6. The fix as a code block, with a status line: designed, tested in isolation, in a pull request or shipped.
+
+With two or more defects, end with a side-by-side table: trigger, effect, what is lost, already present before the change, fix, status.
+
+**Panels.**
+
+- Three or four panels per defect, one state change each, in execution order: the state before, the trigger, the line that decides, the observable result.
+- Draw what the code has: components, queues, connections, rows, function calls, the condition that branches. Label them with the real identifiers in monospace (function names, fields, event names, the exact error text).
+- Put the deciding line or condition in its own box with the warning color and a label, for example `if (!targets.length) return` or `socket = null`. The reader should find the line to change from the strip alone.
+- The caption opens with a bold numbered claim and then says, with the identifiers, why this step leads to the next. Do not describe the drawing.
+- State the trigger at the generality the code supports. If several calls reach the faulty line, name all of them, not only the one seen in the log.
+- Shorten a long identifier to its meaningful part (`sql.begin(...)`) before you shrink text. Monospace below 10 px is unreadable on a phone. Run `scripts/svg_gate.py` and look at the render at phone width, because column headers and long calls overflow first.
+
+**Evidence.**
+
+- Every panel traces to a file and function, or to a log line. The section after the strip lists them.
+- Copy every count from the raw result file, then check each total against it again before the build. A total retyped from memory is the most common wrong number on these pages.
+- When the cause comes from reading code and only the effect was measured, say so in the callout. When an isolated reproduction proves the cause, show the reproduction code and the result counts with and without the fix.
+
+**Glossary.** Define only the few concepts the strip relies on (for example consumer, ack, transaction), so the popovers help a reader from a nearby team. Do not define names the whole team uses every day.
+
+**Acceptance check.** An engineer from the team reads only the strip and its captions. They can then say what triggers the defect, which line decides it, what is lost and what the fix changes. Reading the rest of the section, they can reproduce it.
+
 ## Common failures
 
 | Failure | Fix |
@@ -90,3 +136,7 @@ An engineer, reading block 8 only, can reproduce the test and name the line to c
 | Technical detail leaks into the story | Move it to the technical block and leave the plain sentence |
 | The inferred cause reads as measured | Add the proven and probable callout and tag the mechanism as inferred |
 | Fine print without the raw data location | Name the folder, the run ids or the link |
+| A metaphor strip for readers who know the code | Use the technical strip. The request for a comic set only the medium |
+| Technical panels that show boxes without the deciding line | Draw the condition or assignment that decides, in the warning color |
+| The trigger names only the instance seen in the log | Name every call that reaches the faulty line |
+| A total on the page differs from the raw result | Copy counts from the file and recheck totals before the build |
