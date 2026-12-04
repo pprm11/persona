@@ -1,6 +1,6 @@
 ---
 name: staged-engineering
-description: "Drive a traceable six-stage engineering design series: problem domain and as-is, market study, solution domain, HLA with ADRs, then HLD. Use for RFC to HLA to HLD work, a design series with traceability, or cascading revisions when an earlier stage changes."
+description: "Define a product's problem domain, document its as-is, study market alternatives, design its solution domain, HLA/ADRs or HLD, individually or as a traceable engineering series. Use for any one of these design stages or cascading revisions. Code-level domain modeling belongs to implementation skills."
 ---
 
 # Staged engineering
@@ -9,7 +9,17 @@ A design series answers one engineering question (for example, "where should the
 
 Terms: **stage** (one document of the series), **source** (the previous stage plus the team decisions), **team decision** (an owner's answer, with a date), **Q#** open question, **D#/ADR-#** decision, **trace** (a table: source item, stage element, status).
 
-This skill covers the connected design series and its traceability. If your organization has its own procedure for this, follow that and use this one as the generic fallback, or when the user asks for it. Keep any safety and authorization rules that apply. For a single team RFC, use your RFC skill if you have one. When an RFC is one stage of a series, use both and keep the stage contract.
+This skill covers individual design stages and the connected series with its traceability. If your organization has its own procedure for this, follow that and use this one as the generic fallback, or when the user asks for it. Keep any safety and authorization rules that apply. For a team RFC about a decision outside these stage contracts, use your RFC skill if you have one. For a stage written as an RFC, use both and keep the stage contract.
+
+## Choose the scope
+
+Infer the requested stage from the user's goal, even when no skill or stage number is named. A request to define the problem domain selects stage 1. Read its template and the shared rules, then produce only that stage. An explicit invocation can name its scope, for example "problem domain only" or "HLA only". Use the table below to route every other individual stage.
+
+For one stage, read the available upstream evidence needed to support it. Missing predecessor documents become explicit assumptions or open questions, with provisional trace entries. Do not generate the missing stages or invent approved decisions. Keep the requested medium, including an inline answer. Adapt series navigation and revision files to the deliverable, omitting links to documents that do not exist. Preserve stable IDs and source-to-output traceability in the answer or its companion trace.
+
+For a full series, follow all six stages in order. For a revision, identify downstream impacts and use the cascade within the authorized scope. If only one stage is authorized, record affected downstream items as stale or pending and stop there.
+
+Stage 1 describes the problem, actors, vocabulary, business rules, requirements and acceptance checks without choosing a solution. Stage 4 designs contexts, aggregates and invariants without choosing technology. Requests to implement typed domain models, ports, adapters or dependency rules in code belong to domain-modeling and architecture skills. Stage 3 compares ways to reach the scoped outcome for a design decision. Market selection, sizing, pricing or go-to-market strategy without a design decision belongs to business research. When both are requested, keep the business and engineering outputs distinct.
 
 This skill owns the genre: which documents the series has and what each must contain. For writing, building and checking each document (type per part, reader page, linking, diagrams, the three gates), use `artifact-routing` if installed: pass it this skill's stage brief and return its routing line. Otherwise classify the reader need, check sources and accessibility, and build the requested medium using available tools. Do not call this skill back from there.
 
@@ -19,7 +29,7 @@ This skill owns the genre: which documents the series has and what each must con
 |---|---|---|---|
 | 1 | Problem domain (RFC) | What must be true, for whom, under which rules (BR#), requirements (R#), quality scenarios (QS#) and acceptance checks (AC#) | `references/1-problem-domain.md` |
 | 2 | As-is | Where each piece runs today; what is LIVE, STALE, ABSENT or NOT VERIFIED, with proof | `references/2-as-is.md` |
-| 3 | Market study | Prior art, public practices and benchmarks: adopted, adapted or rejected | `references/3-market-study.md` |
+| 3 | Market study | Alternatives, public practices and benchmarks: adopted, adapted, rejected or unresolved | `references/3-market-study.md` |
 | 4 | Solution domain (RFC) | Contexts, aggregates, invariants (I#), commands, policies and placement | `references/4-solution-domain.md` |
 | 5 | HLA | Containers, runtime views, deployment, observability, 1-3-1 cost and ADRs | `references/5-hla.md` |
 | 6 | HLD | Routes, data items, algorithms, sequences, failure modes, rollout, tests, technology and POCs | `references/6-hld.md` |
@@ -34,13 +44,15 @@ Every stage, including the test plan (stage 7), passes three gates before it clo
 - **Correct**: it does what is needed, including when something fails. Evidence: a counterexample, a recalculation, a POC with a negative control, official documentation, a second opinion from another model.
 - **Optimized**: the simplest and cheapest way that gives the same guarantees, with the numbers before and after.
 
+For an individual stage, run the same review loop as for a series. Keep the review receipt with the trace. A trace produced by the author alone cannot close an independent review gate. See the standalone review procedure in `references/quality-gates.md`.
+
 Apply the gates directly if `artifact-routing` is unavailable; the stage-specific criteria, the pass rule and how to run them with several agents are in `references/quality-gates.md`. The brief for the correctness gate is in `references/correctness-brief.md`.
 
 ## Rules that apply in every stage
 
 They are in `references/cross-cutting.md`. The ones that broke most often in the original series:
 
-1. **Everything in English**, including tables, page cards and labels. Use another language only when talking to the user.
+1. **Set the delivery language once for the series.** Write engineering deliverables in English by default, including when the conversation is in another language. An explicit request for a different deliverable language overrides this default. Pass it to every stage and reviewer. It applies to full documents, appendices, diagrams, controls and downloads presented as the reader edition. Preserve executable identifiers and attributed originals. See the language gate in `references/cross-cutting.md`.
 2. **Team decisions do not change.** They live in a decisions file (`decisions-rN.md`, one line per decision, with date and effect on the series). A conflict becomes a Q# with an owner. If the user decides something in the conversation, write it to the file at once: an agent that reads the old file will undo the decision.
 3. **No private conversation in a public link.** Write "Team decision, DD/MM/YYYY". No "Person X said", no chat link, no direct message. A person's name appears only as the owner of a question or a component.
 4. **A source for every number and claim**: file and line at a commit, a command, or a dated link. Without a source it becomes a Q#, an A# (assumption) or a P# (proposed value, owner confirms).
@@ -54,7 +66,7 @@ They are in `references/cross-cutting.md`. The ones that broke most often in the
 
 ## Flow to create a stage
 
-1. **Read the whole source**: the previous stages, the decisions file and the code at the cited commit. For the as-is, read only from the systems (no deploy, no new resource, no config change, no secret printed).
+1. **Read the source for the selected scope**: in a series, the previous stages, the decisions file and the code at the cited commit. For an individual stage, use the available relevant evidence and mark missing inputs as described above. For the as-is, read only from the systems (no deploy, no new resource, no config change, no secret printed).
 2. **Build the trace** (`trace-<stage>.md`): each source item the stage must answer, the element that answers it, and a status: covered, stale, missing, contradicts or orphan. A stage without a trace is not ready.
 3. **Write from the stage template** in `references/`. When other people decide, give neutral pros and cons. When the user asks for a decision, give a 1-3-1 with a recommendation and the reason.
 4. **Questions for owners**: list the Q# that only one person can answer, with the owner and what changes with each answer. When the answer arrives, write it to the decisions file and apply it as "Team decision, date".
@@ -84,6 +96,8 @@ Use a cheap model for mechanical checks, a mid-tier model to read and write one 
 - A large artifact (over 1 MB) can be republished to the same link only after reading the whole published page: keep the page lean or plan a new link.
 
 ## Diagrams, page and scripts
+
+When the user asks to turn existing stages into an artifact or to expand an existing handbook, hand off to the installed artifact-routing skill before choosing a page generator. Carry the working artifact, its source inventory, delivery language and interaction requirements into that handoff. A standalone Markdown stage can still be delivered without a page.
 
 Diagram rules, the published page, linking and the check scripts (`permalinks.py`, `preserve.py`, `privacy_scan.py`, `check.mjs`, `build_page.py`) belong to the `artifact-routing` skill, which may be installed separately. Without it, run the same checks by hand or with your own scripts. This skill keeps no scripts or page assets.
 

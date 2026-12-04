@@ -13,8 +13,8 @@ Series: ...
 ## Ownership by context     matrix: context × data it owns × who may write
 ## Aggregates               one subsection each: purpose, fields, invariants I#, lifecycle
 ### Removed aggregates      "Removed in revision N: <reason>"
-## Commands and domain events   command → aggregate → events; who may issue it (e.g. only the owning Variant)
-## Policies                 e.g. forward, outage, kill, rollback: each as WHEN/IF ... THEN
+## Commands and domain events   command → aggregate → events; who may issue it (e.g. the participant, policy owner or fulfillment authority)
+## Policies                 e.g. expiration, disputed authority, conflicting changes: each as WHEN/IF ... THEN
 ## Measurement              exposure log, comparison report, who builds it
 ## Decision: placement (ADR-# or D#)   options A to E with pros and cons; the decision and why; Background: the options compared
 ## Prior art (summary)      3 lines + link to the market study
@@ -31,3 +31,9 @@ Series: ...
 ## Done when
 
 Every R# has a model element, every command says who may issue it, and every invariant has a way to be verified.
+
+## Adversarial walkthrough for consequential actions
+
+Pick a routine case and a counterexample that crosses an ownership boundary. For each consequential command identify the authorized actor, scope, source of truth, preconditions, externally observable effect and who resolves uncertainty. Work through a conflicting update or replay in both orders, including a lost acknowledgement. Distinguish what the model can prevent locally from what a collaborator must guarantee. Where the collaborator lacks that capability, specify degraded behavior and residual risk.
+
+Stress any proposed shared abstraction against materially different scoped workflows, including one where it should be absent. For each retained boundary explain what a simpler placement would lose. Trace the original failing case to the revised invariant and record the independent retest in the stage review receipt. Keep unsettled operating responsibility and unmeasured results explicit.
