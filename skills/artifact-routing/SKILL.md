@@ -1,6 +1,6 @@
 ---
 name: artifact-routing
-description: Invoke BEFORE writing or publishing any artifact page, HTML report, explainer or diagram, even when the user names no format and after the host's own artifact guidance. Routes each part to its Diataxis type (tutorial, how-to, reference, explanation), one type per tab when they share a page, then writes it, builds it with the reader (term popovers, links to definitions, back button, figure zoom) and checks it. Other media use the same routing plus a medium skill. Use when drafting, publishing, expanding or rebuilding an artifact.
+description: Invoke BEFORE writing or publishing any artifact page, HTML report, explainer or diagram, even when the user names no format and after the host's own artifact guidance. Routes each part to its Diataxis type (tutorial, how-to, reference, explanation), one type per tab when they share a page, then writes it, builds it with the reader (term popovers, links to definitions, back button, figure zoom) and checks it. Other media use the same routing plus a medium skill. Use when drafting, publishing, expanding or rebuilding an artifact, including a comic or panel strip that explains a bug or mechanism.
 ---
 
 # Artifact routing
@@ -44,7 +44,7 @@ Every part of an artifact gets exactly one of four types, chosen by the outcome 
 | Tutorial | learns by doing a guided, safe exercise | the learner reaches the promised outcome and can repeat it | `references/tutorial.md` |
 | How-to guide | gets a real task done | the task is done and verified under the stated conditions | `references/how-to.md` |
 | Reference | looks up a reliable fact | the reader finds the property and reads it correctly | `references/reference.md` |
-| Explanation | understands why, how it fits, what the trade-offs are | the reader can state the relationship and its limits, or decide | `references/explanation.md`; for non-technical or mixed readers also `references/explanation-plain.md` |
+| Explanation | understands why, how it fits, what the trade-offs are | the reader can state the relationship and its limits, or decide | `references/explanation.md`; for a comic or panel strip, or for non-technical or mixed readers, also `references/explanation-plain.md` (it picks the metaphor or the technical strip by reader) |
 
 There is no fifth type. A diagram that helps locate properties is Reference; one that shows causality is Explanation; an executable tool that does a task is a How-to; a ready-to-use asset is classified by its practical use and delivered without tutorial text.
 
@@ -71,7 +71,7 @@ When one reader on one occasion needs more than one type (for example install it
 | `references/quality-gates.md` | well written, correct, optimized: who checks, finding format, pass and stop rules, per type |
 | `references/source-isolation.md` | separate audiences with separate access in one request |
 
-Templates: `assets/templates/shell.html` (base page), one worked example per type in `assets/templates/<type>.html`, `explanation-plain.html` (the plain variant: story panels and counted marks), and `multi-type.html` (four tabs on one sample product). Reader: `assets/reader/reader.js` and `reader.css`.
+Templates: `assets/templates/shell.html` (base page), one worked example per type in `assets/templates/<type>.html`, `explanation-plain.html` (the plain variant: story panels and counted marks; the technical strip reuses its CSS with code-path panels), and `multi-type.html` (four tabs on one sample product). Reader: `assets/reader/reader.js` and `reader.css`.
 
 Reading order for a new artifact: this file, then the type file of each part, then `skeletons.md` if the document has a known genre and no genre skill covers it, then `components.md`, `writing.md` and `ubiquitous-language.md` while writing, then `reader-page.md`, `linking.md` and `diagrams.md` when building a page, and `quality-gates.md` before handoff.
 

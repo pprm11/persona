@@ -19,7 +19,7 @@ An explanation may show a command or an output as evidence. It never asks the re
 
 ## Plain variant for non-technical and mixed readers
 
-When the reader must understand the cause but does not know the system's vocabulary, follow `explanation-plain.md`. It opens with the problem in one sentence, tells the mechanism as an everyday story in drawn panels, and shows test results as counted marks. Engineers get the same argument in a separate technical block. The acceptance check above still applies.
+When the reader must understand the cause but does not know the system's vocabulary, follow `explanation-plain.md`. It opens with the problem in one sentence, tells the mechanism as an everyday story in drawn panels, and shows test results as counted marks. Engineers get the same argument in a separate technical block. The acceptance check above still applies. When the readers know the system and ask for a comic or panels, use the technical strip in the same file: the panels follow the real code path, with no metaphor.
 
 ## When several types share one artifact
 
