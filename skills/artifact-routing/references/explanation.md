@@ -17,6 +17,10 @@
 
 An explanation may show a command or an output as evidence. It never asks the reader to follow along.
 
+## Plain variant for non-technical and mixed readers
+
+When the reader must understand the cause but does not know the system's vocabulary, follow `explanation-plain.md`. It opens with the problem in one sentence, tells the mechanism as an everyday story in drawn panels, and shows test results as counted marks. Engineers get the same argument in a separate technical block. The acceptance check above still applies.
+
 ## When several types share one artifact
 
 - This tab owns the reasons, the alternatives, the trade-offs, the limits, the decision record and the open questions. Nothing else in the artifact carries them.

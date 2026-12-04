@@ -133,6 +133,11 @@ Abbreviations: CLI (Command-line interface), TOML (Tom's Obvious Minimal Languag
 - Sample inputs: r = 2.5 MB/s, P = 86400 s (daily), c = 60 s, `max_size = "50MB"`. Time only: 216 GB. Size and time: 200 MB.
 - Goals G1 (bounded disk use), G2 (predictable retention). Limits L1 (numbered Generation names, not calendar periods), L2 (check granularity), L3 (rename window: the application writes to the renamed file until it reopens its log). ADR-1 Accepted 2026-10-28. Decisions D1, D2. Open questions Q1 (should `max_size` accept a share of free disk, owner: config format owner), Q2 (should the default `max_size` be lower, owner: release owner).
 
+## Plain explanation facts (sample)
+
+- `explanation-plain.html` retells the time-only against size-and-time question for a non-technical reader. Metaphor: a mailroom. Bin = Live log, clerk = Driftwood, full line = `max_size`, closing time = the daily `schedule`, floor = the disk.
+- Sample test, invented for the layout: 3 runs, 12 Live logs per run, each with a Burst of a different length on a small disk. Live logs whose disk filled: time only 5, 7, 6 (18 of 36); size and time 0, 0, 0.
+
 ## Page-only facts
 
 - Tutorial: Sandbox folder `driftwood-sandbox`, `app.log` of 2,000 lines (81 KB), config with `keep = 3` and `max_size = "64KB"`, steps S1 to S6.
