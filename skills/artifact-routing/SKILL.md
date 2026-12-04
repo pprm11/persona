@@ -1,6 +1,6 @@
 ---
 name: artifact-routing
-description: Invoke BEFORE writing or publishing any artifact page, HTML report, explainer or diagram, even when the user names no format and after the host's own artifact guidance. Routes each part to its Diataxis type (tutorial, how-to, reference, explanation), one type per tab when they share a page, then writes it, builds it with the reader (term popovers, links to definitions, back button, figure zoom) and checks it. Other media use the same routing plus a medium skill. Use when drafting, publishing or revising an artifact.
+description: Invoke BEFORE writing or publishing any artifact page, HTML report, explainer or diagram, even when the user names no format and after the host's own artifact guidance. Routes each part to its Diataxis type (tutorial, how-to, reference, explanation), one type per tab when they share a page, then writes it, builds it with the reader (term popovers, links to definitions, back button, figure zoom) and checks it. Other media use the same routing plus a medium skill. Use when drafting, publishing, expanding or rebuilding an artifact.
 ---
 
 # Artifact routing
@@ -13,6 +13,12 @@ Apply the routing when creating or materially redesigning an artifact. For a sma
 
 A page is never published without the reader. Build it with `scripts/build_page.py --autolink` and publish the built file (`references/reader-page.md`). Without the build the page loses term popovers, links to definitions, the back button and figure zoom. Before publishing, check that the built file contains the reader script (the text `Reader: reading aids`). The host's own artifact guidance picks the artifact type and states host limits. It does not replace this build.
 
+## Resume the artifact workflow on scope changes
+
+Treat a request for the complete artifact, added sections, a translation or a rebuild from source as a continuation of the existing artifact workflow. Before writing a generator, inspect the last working page and its build entry point. For an interactive HTML reader, open `references/reader-page.md` and `references/diagrams.md` and reuse the reader assets. If the selected host exposes a native artifact quickstart, consult it first and combine its host constraints with the reader contract. Record which path actually ran.
+
+Expand the content manifest inside the existing build. Keep intermediate outputs away from the delivery path. Verify the candidate against the source figure inventory and exercise a definition, a figure and cross-section navigation in the final reader before replacing the previous edition. A redesign that intentionally changes a feature must say which reader need it serves.
+
 ## Three axes, one owner each
 
 | Axis | Question | Owner |
@@ -24,6 +30,10 @@ A page is never published without the reader. Build it with `scripts/build_page.
 ## Identify the reader and the use
 
 Infer the reader and the occasion from the request and from direct evidence about the reader. A role or title alone does not prove familiarity. Requester, reader, reviewer, decider and maintainer can be different people; separate them when it changes the result. If a material ambiguity cannot be resolved, ask one precise question; otherwise proceed with the best-supported reading and say what you assumed.
+
+## Set the delivery language
+
+Honor an explicit deliverable language first. Otherwise inherit the language policy of the document genre or source series. Engineering artifacts default to English even when the conversation is in another language. For other artifacts without a genre default, infer the audience language from the brief. Apply it to every reachable reading surface, including search, navigation, technical narrative, diagrams, tables, evidence, history and empty states. Template examples and source languages do not set the output language. Keep technical identifiers and executable contracts exact. Label original-language downloads explicitly, and offer the complete localized reading edition on the page. Test language consistency after opening each kind of document; checking the shell alone misses embedded foreign-language bodies.
 
 ## Pick the type, per part
 
@@ -71,7 +81,8 @@ Reading order for a new artifact: this file, then the type file of each part, th
 2. Gather sources. Every number and claim needs one; `components.md` says what to do with a claim that has none.
 3. Fill the type skeleton (or the genre skill's content contract) with the components it calls for. Build the glossary first; it feeds popovers, search and links.
 4. Write with `writing.md` and `ubiquitous-language.md`, then run a style pass if one is available to you (for example a `humanize` skill). Use the scored `humanize-heavy` workflow only when explicitly requested or required by the calling workflow; if unavailable, report the scored check as not run. Do not run a prose style pass on code, data or visuals.
-5. For a page, follow the build steps in `reader-page.md`: write a lean source with the reader markers empty, build it with `scripts/build_page.py --autolink`, check it, and look at it once in light, dark and phone width. For hand-drawn SVG labels, run `scripts/svg_gate.py` and inspect the actual rendering; its width estimate is not a visual measurement.
+5. When consolidating documents into a handbook, inventory all source figures and interactive reading aids. Render every required diagram in the delivered medium; preserve glossary and requirement popovers, figure controls, navigation, keyboard and touch access. Check actual interactions on the final built file. Source notation, screenshots of markup and link checks cannot establish interactive behavior.
+6. For a page, follow the build steps in `reader-page.md`: write a lean source with the reader markers empty, build it with `scripts/build_page.py --autolink`, check it, and look at it once in light, dark and phone width. For hand-drawn SVG labels, run `scripts/svg_gate.py` and inspect the actual rendering; its width estimate is not a visual measurement.
 
 Use a medium skill when one fits (slides, sheets, PDF, images) and an iterative research skill for evidence gaps, by name, when your layers have them.
 

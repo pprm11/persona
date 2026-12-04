@@ -38,7 +38,7 @@ Run:
 python <skill-dir>/scripts/ai_tells.py <scratchpad>/humanize/candidate.md
 ```
 
-The scorer's lexical lists are English-only. For other languages, including Portuguese, the lexical score is incomplete and cannot establish the full pass bar; report this limitation and use a language-appropriate manual review. The JSON output gives `script_score` (0–60), per-check points, and rewrite `advice` for each failed check. Rewrite targeting exactly the failed checks (see "Rewriting rules"), save, re-run. Iterate until `script_score ≥ 50` or 5 iterations. This phase is free and instant — never spawn agents for it.
+The scorer covers English and Portuguese. It detects the language on its own and prints it as `lang`; pass `--lang en` or `--lang pt` to force it when a text mixes both. In Portuguese the hyphenated compound ban is off, because the hyphen there is spelling, and triads are counted as `X, Y e Z`. For any other language the lexical score is incomplete and cannot establish the full pass bar; report this limitation and use a language-appropriate manual review. The JSON output gives `script_score` (0–60), per-check points, and rewrite `advice` for each failed check. Rewrite targeting exactly the failed checks (see "Rewriting rules"), save, re-run. Iterate until `script_score ≥ 50` or 5 iterations. This phase is free and instant. Never spawn agents for it.
 
 ## Phase 2 — agent rubric (3 parallel agents, majority vote)
 

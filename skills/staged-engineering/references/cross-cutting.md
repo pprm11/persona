@@ -23,7 +23,7 @@
 
 How to write, build and check each document belongs to the `artifact-routing` skill (not bundled here): type per part, readability, the `preserve.py` check, the reader page, linking, diagrams and publishing. The series adds only these:
 
-- English for everything in the series (document, table, card, diagram label).
+- Record English as the default deliverable language unless the user explicitly specifies another. Translate reader-facing prose, navigation, captions, diagram labels, evidence, history and review findings throughout the series. Preserve literal commands, API fields, filenames, source URLs, source IDs and verbatim records. Keep originals separately labeled. Inspect a rendered section from every stage, including a failure case and an appendix. A translated landing page alone fails this gate.
 - Each document: "In one minute" (answer, ask, deciding numbers, what is open and with whom) and "What changed in revision N".
 - An ID with a short name at first mention ("R7, retries are idempotent"); an acronym expanded the first time.
 - Terms for the page glossary come from the table under `### Glossary` in stage 1 (first column = term, second = definition). A new term goes there.

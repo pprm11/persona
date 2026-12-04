@@ -15,8 +15,8 @@ Finding format (all three gates): Id · Gate · Severity · Where (file, section
 ## Criteria per stage
 
 ### 1 Problem domain
-- **Well written**: "In one minute" with answer and ask; glossary with market names and one term per concept; every R# in EARS with BCP 14; each Q# with an owner and the effect of each answer; a cold reader answers "what must be true and how do we know".
-- **Correct**: requirements consistent with each other and with the team decisions; together they reach the goals (no business counterexample breaks any); each AC would fail if the requirement broke; stage criteria with statistical power at the stated volume (minimum detectable effect at alpha 0.05 and power 0.8, computed in a script); assumptions the as-is may overturn are marked.
+- **Well written**: "In one minute" with answer and ask; glossary with relevant domain terms and one term per concept; every R# in EARS with BCP 14; each Q# with an owner and the effect of each answer; a cold reader answers "what must be true and how do we know".
+- **Correct**: requirements trace from evidenced needs or explicit assumptions through goals to observable acceptance checks. Buyer, user, operator and provider outcomes are distinguished where they differ. Counterexamples cover materially different scoped workflows and incentive conflicts. Each AC would fail if the requirement broke. When a criterion depends on statistical inference, justify its design, thresholds and sample from the decision and available volume. Assumptions the as-is may overturn are marked.
 - **Optimized**: no requirement without a goal or decision behind it (gold plating leaves or becomes a non-goal); scope cut by value; each AC is the cheapest observable signal that proves the requirement; questions ordered by how much they unlock.
 
 ### 2 As-is
@@ -25,13 +25,13 @@ Finding format (all three gates): Id · Gate · Severity · Where (file, section
 - **Optimized**: depth of checking proportional to how much the fact changes a decision (a fact that changes nothing gets no expensive check); the cheapest, read-only check; the stage carries the summary and points to the full report instead of repeating it.
 
 ### 3 Market study
-- **Well written**: each practice with source, date and label; adopted / adapted / rejected table with "where in the series" and "why".
-- **Correct**: the source says what the series claims (reopened); right label (page read in full or search only); a number used the way the source measures it.
-- **Optimized**: reuses what the market and the team already have before building (each "build" says why nothing ready fits); only benchmarks that a decision uses; research effort proportional to the risk of the decision.
+- **Well written**: each practice with source, date and label; adopted / adapted / rejected / unresolved table with "where in the series" and "why".
+- **Correct**: reopened sources support the decision-driving claims in the applicable context. Shared source lineage is not counted as independent corroboration. Direct, indirect and status-quo alternatives are considered, with reasoned exclusions. Material contradictions and unknowns remain visible. Challenge the shortlist with a plausible counterexample and state what evidence could change it. Verify that the search record supports the stopping claim.
+- **Optimized**: compare adequate reuse and the current process before adding a component. Criteria and commercial/operating fit trace to the scoped needs. Use comparable workloads and cost assumptions. Research effort targets uncertainties that could change the decision. Keep only benchmarks the decision uses.
 
 ### 4 Solution domain
 - **Well written**: contexts, aggregates, invariants, commands and policies with IDs and a trace to R# and AS#; who may issue each command.
-- **Correct**: every invariant holds under concurrency, failure, redelivery and clock skew (invariant × event table, interleaving script); the model covers every R#; no policy contradicts another.
+- **Correct**: every invariant holds under concurrency, failure, redelivery and clock skew (walk the material event orders in a decision table; add an executable interleaving check when the transition semantics are sufficiently specified and a table cannot settle the disputed outcome); the model covers every R#; no policy contradicts another.
 - **Optimized**: each stateful piece is questioned: does the requirement really need stored state, or does a deterministic computation (hash, rule) give the same guarantee? Where can the state live at lower cost (in a system that already exists, in the event itself)? Then the smallest model that meets every R# (fewer contexts, aggregates, commands and states); no orphan element; the simplest consistency mechanism that suffices (conditional write before transaction, transaction before lock); placement with fewer hops and fewer ownership changes.
 
 ### 5 HLA
@@ -55,3 +55,10 @@ Finding format (all three gates): Id · Gate · Severity · Where (file, section
 - Correct: one Opus per area with `correctness-brief.md` (algorithms and concurrency; architecture, limits and cost; requirements against the as-is; evidence and POCs) and one Codex with the same scope, without seeing the other findings.
 - Optimized: one Opus with the question "what can be removed, merged, moved to another technology or made cheaper while keeping every R#, AC and invariant", starting with the question most expensive to get wrong: does this piece need to exist? With a measurement script (cost per line, DynamoDB calls and capacity units per path, hops and latency, test suite time).
 - The three run in parallel; the findings are merged into one table; fixes per stage; a new round only on the areas touched.
+
+## Standalone stage review procedure
+
+1. Freeze the candidate and its source decisions. Declare review budget and stop rule. Give independent readers the same candidate before exposing other findings. Ask one reader to reconstruct a real decision and one to break a claimed guarantee. Assign a simplification challenge to a reviewer: remove a boundary and identify the first observable loss, or recommend its removal.
+2. Require a reproducible finding: source location, minimal scenario, promised outcome, possible actual outcome and smallest repair. Separate a model contradiction from a missing owner decision or an implementation experiment. Critical claims may need both a domain-side and an external-authority perspective.
+3. The author deduplicates findings, repairs the candidate and records each disposition. An independent reviewer examines the revised text against the failed scenarios, plus a fresh variation. Record the exact revision, reviewer and lens, outcomes by severity, remaining limits and stopping reason. If a reviewer is unavailable, label its gate unverified. A self-check, model consensus or a trace entry is insufficient evidence of runtime behavior.
+4. Scale evidence to the stage. Before architecture, compare the smallest adequate domain alternatives using concrete cases and state what measurement would change placement. Record unavailable operating data honestly. Follow the pass and nonconvergence rules above; do not expand an unresolved business decision into extra design.

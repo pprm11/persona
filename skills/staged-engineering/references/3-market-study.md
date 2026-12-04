@@ -1,6 +1,6 @@
 # Stage 3: market study (prior art and benchmarks)
 
-Reader: a reviewer who wants to know whether the series reinvents something the market already solved. It is a stage of its own, with the full analysis; stages 4, 5 and 6 carry only a 3-line summary with a link here.
+Reader: a reviewer deciding which existing approaches merit reuse, adaptation or further investigation for the scoped needs. Study alternatives to achieving the outcome, including the present way of working. In a series, stages 4, 5 and 6 carry a short summary and a link here.
 
 ## Skeleton
 
@@ -8,12 +8,11 @@ Reader: a reviewer who wants to know whether the series reinvents something the 
 # Market study: prior art and benchmarks
 Series: ...
 ## In one minute            verdict, the ask, what the market covers, what it does not, the numbers that drive decisions
-## Method                   how sources were read; label each claim: independent measurement, vendor claim, search-only
-## Prior art and market practices
-### <family 1> (e.g. experimentation platforms: Statsig, LaunchDarkly, GrowthBook, Eppo)
-### <family 2> (e.g. progressive delivery: Argo Rollouts, Flagger, Istio/Envoy, AppConfig)
-### <family 3> (e.g. agent platforms, the channel provider's own features)
-## Adopted, adapted or rejected   table: practice · source · verdict · where in the series · why
+## Decision frame           needs, segments, R#/AS#, disqualifiers, comparison criteria and unresolved assumptions
+## Method                   resource ceiling, branching ledger, inclusion/exclusion reasons, source provenance and stopping reason
+## Alternative landscape    families by how they solve the job; direct, indirect and status-quo alternatives; complements distinguished
+## Comparison by segment    candidates, criterion-level evidence, operating/commercial fit and uncertainty
+## Adopted, adapted, rejected or unresolved   approach/practice · source · verdict · where in the series · why · what could change it
 ## Public benchmarks        table: number · what it measures · source with date · label · where the series uses it
 ## Gaps                     what has no public number and how the test environment will measure it
 ## Open questions · ## Next steps
@@ -21,11 +20,18 @@ Series: ...
 
 ## How to do it
 
-1. Start from the requirements R# and the constraints AS#: for each one, who in the market solves it and how (sticky bucketing, exposure log, kill switch, stage ladder, holdout).
-2. Web research in rounds (standard first; extended only for a hard or recent number). Every source with title, publisher, URL and access date. A vendor talking about itself, on a page read in full, is a "vendor claim". A page read only through a summary or snippet is "search-only", whoever the publisher is. A WebFetch of the page counts as a page read when the claim comes from the fetched text; only the search result alone is "search-only".
-3. A benchmark enters only if a decision uses it (cold start, latency, cost per million, the provider's retry policy). A number with no use leaves.
-4. Market names feed the stage 1 glossary (a changed term is a cascade).
+1. Define the decision before naming products. Derive the comparison criteria from stakeholder needs, intended outcomes, R# and AS#. Separate hard constraints from preferences. Explain material differences between segments rather than averaging them into one ranking. With missing predecessor stages, label the working frame and its unknowns. Preserve any user-selected approach as a scoped constraint unless the user asks to reconsider it.
+2. Map how the job can be done. Consider direct offerings, indirect substitutes, the current process or doing nothing, and build/buy/reuse combinations where relevant. Human services and features already bundled with an incumbent may be alternatives. A component supplier, integration partner or channel is a complement unless it can deliver the scoped outcome itself. Name representative candidates after defining the families. Explain excluded families and avoid presenting the shortlist as an exhaustive market census.
+3. Research in branches with a declared ceiling. Start with the job, segment and available terminology. Each opened source can reveal a new mechanism, category, limitation, competitor or contradiction. Record the parent question, finding, resulting child question, decision affected and next action. Prioritize the branch most likely to change eligibility or the recommendation. Deliberately look for evidence against the current favorite, such as a missing contract feature, operating failure or a cheaper adequate substitute. Use `tree-search` if available, otherwise keep this ledger directly.
+4. Evaluate claims at the level needed for the decision. Record title, publisher, URL, access date, applicable plan/version/region and the passage that supports each consequential claim. Distinguish vendor claims, documented contractual capabilities, user observations and independent measurements. Mark snippet-only evidence as search-only. Multiple pages repeating one case study or press release remain one evidence lineage. A customer's measurement can establish its own result without establishing typical market performance. Missing or inaccessible evidence is unknown, not evidence of absence. Resolve material contradictions or retain conditional conclusions.
+5. Compare operating and commercial fit alongside functional coverage. Use the buyer's budget, purchasing model, adoption burden and constraints, the user's outcome, and the delivery provider's ability to sustain the service where relevant. Date prices and specify the billing unit, currency, included allowance and exclusions. Normalize comparable workload scenarios including integration, migration, support, human fallback and exit costs when material. Keep a quote-only price unknown. Without volumes or credible prices, give a formula or explicit range assumptions instead of invented totals, margins or ROI. A technically adequate alternative can fail commercial fit, but each such judgment needs evidence or an explicit assumption. Do not force a business-model analysis onto a purely internal technical comparison.
+6. Retain a benchmark only when a decision uses it. Check its workload, population, denominator, environment and measurement method before comparing it with another number. Vendor performance claims remain claims until corroborated for the relevant conditions. A decision-changing gap becomes a targeted validation question or experiment with a pass criterion. Stage 3 proposes that validation without claiming an implementation POC has run.
+7. Close with traceability and a bounded conclusion. Map each material need/constraint to compared evidence, verdict and downstream design implication. An unresolved criterion stays unresolved. Test whether plausible changes in an uncertain input would change the shortlist or recommendation and name the evidence that would decide. Stop when the decision has adequate coverage and further relevant rounds add no decision-changing evidence, or when the ceiling is reached. Report which reason applies and the consequential branches still open. At the ceiling, qualify the conclusion rather than claiming saturation. Feed changed terminology or needs upstream through the authorized cascade.
+
+## Method basis
+
+Alternative families and segmentation adapt the [SBA's market research and competitive analysis, legacy page](https://legacy.sba.gov/es/guia-de-negocios/planifique-su-empresa/investigacion-de-mercado-y-analisis-competitivo), accessed 2026-11-02. At that date the current article URL redirected to a general planning page, so the supporting legacy article is retained. Criteria, uncertainty and sensitivity follow [NASA's Decision Analysis](https://www.nasa.gov/reference/6-8-decision-analysis/). Lifecycle cost and reuse considerations follow [GOV.UK's choosing technology](https://www.gov.uk/service-manual/technology/choosing-technology-an-introduction). Commercial hypotheses use [Strategyzer's Business Model Canvas](https://www.strategyzer.com/library/the-business-model-canvas) as a lens. Iterative retrieval, source lineage and explicit search limitations adapt [Cochrane's searching guidance](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-04), without importing the completeness claims of a systematic review.
 
 ## Done when
 
-Every practice cited in the later stages has a row in the adopted/adapted/rejected table, and every benchmark number used in a decision has a source, a date and a label.
+The reader can explain which families solve the scoped job for each material segment, why the shortlist follows from evidence, how commercial and operating constraints change it, and what could overturn the conclusion. Every later-stage practice and decision-driving benchmark has a trace and source. The search record supports the stated stopping reason and preserves unresolved gaps.

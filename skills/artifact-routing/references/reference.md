@@ -77,6 +77,9 @@ Follow `writing.md`; add only this:
 - One term per concept (`ubiquitous-language.md`): the Name column, the synopsis, the example and the error table spell a flag the same way.
 - Section headings are plain noun phrases the reader holds (`driftwood run`, "Exit codes"). No claim headings here.
 - State what is true, then the exception, then the version: "Default 7. Allowed 1 to 365. Since 1.0."
+- A type signature or definition does not go in a table cell. Give each API entry its own block: the name as `h3`, one line with kind and source (`function · src/file.ts:55`), the signature in a code block, then one sentence on what it returns. Tables hold short values (defaults, limits, env vars, messages). A table of full type definitions is unreadable at reading width.
+- In a Markdown table, a `|` inside a code span still splits the cell (GFM). Escape it as `\|` or move the code out of the table. Union types (`"a" | "b"`) are the usual case. When a page is generated from Markdown, the generator checks that every row has as many cells as its header and fails the build if not.
+- When the reference is generated from code, generate it, do not retype it. A test compares the exported names with the names the reference documents, in both directions, so neither drifts.
 
 ## 6. Front end
 
