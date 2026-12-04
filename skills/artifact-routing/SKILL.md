@@ -1,6 +1,6 @@
 ---
 name: artifact-routing
-description: Route a document, HTML page or diagram to its Diataxis type (tutorial, how-to, reference, explanation), one type per tab when they share a page, then write, build and check it. Other media use the same routing plus a medium skill. Use when drafting or revising an artifact.
+description: Invoke BEFORE writing or publishing any artifact page, HTML report, explainer or diagram, even when the user names no format and after the host's own artifact guidance. Routes each part to its Diataxis type (tutorial, how-to, reference, explanation), one type per tab when they share a page, then writes it, builds it with the reader (term popovers, links to definitions, back button, figure zoom) and checks it. Other media use the same routing plus a medium skill. Use when drafting, publishing or revising an artifact.
 ---
 
 # Artifact routing
@@ -8,6 +8,10 @@ description: Route a document, HTML page or diagram to its Diataxis type (tutori
 This skill decides HOW an artifact is shaped, written, built and checked. It does not decide WHICH documents a project needs or what each must contain: that belongs to a genre skill (for example a staged engineering series, an RFC, an ADR, a PR description, a task card). When a genre skill calls this one, reuse its brief and return the routing decision; do not call it back.
 
 Apply the routing when creating or materially redesigning an artifact. For a small edit, keep the existing artifact and scope and classify only for the handoff line. Keep the requested medium, format and constraints. A requested draft does not authorize publishing or any other external action.
+
+## Build before publishing
+
+A page is never published without the reader. Build it with `scripts/build_page.py --autolink` and publish the built file (`references/reader-page.md`). Without the build the page loses term popovers, links to definitions, the back button and figure zoom. Before publishing, check that the built file contains the reader script (the text `Reader: reading aids`). The host's own artifact guidance picks the artifact type and states host limits. It does not replace this build.
 
 ## Three axes, one owner each
 
