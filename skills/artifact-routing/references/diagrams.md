@@ -9,7 +9,7 @@ A diagram earns its place when it shows a relationship that prose or a table sho
 | Tutorial | A small flowchart or screenshot of the state the learner should see after a step | A full architecture before the learner has built anything |
 | How-to | A decision flowchart for branches ("which path applies"), a sequence of steps across tools | Diagrams that explain why instead of what to do |
 | Reference | Structure diagrams (components, data model, state machine) with every element labeled and tied to a dated source | Decorative layouts, any edge not found in the source of truth |
-| Explanation | Sequence diagrams for causality, flowcharts for tradeoffs, one picture per claim | A diagram that lists settings while claiming to explain a cause |
+| Explanation | Sequence diagrams for causality, flowcharts for tradeoffs, one picture per claim. For non-technical readers, a strip of two to four drawn panels with one caption each (`explanation-plain.md`) | A diagram that lists settings while claiming to explain a cause |
 
 ## Rules for each diagram
 

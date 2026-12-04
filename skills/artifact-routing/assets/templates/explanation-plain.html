@@ -1,0 +1,324 @@
+<title>Why Driftwood also watches size</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Tokens: light by default; dark follows the system unless the host forces a theme. Every color below comes from a token. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --fg: #1b2230; --muted: #5a6475; --line: #dde1e8;
+  --accent: #2c4f9e; --accent-soft: #e6ecf8; --on-accent: #ffffff;
+  --warn: #8a5a00; --warn-soft: #fbf1dc; --ok: #1f6b45; --ok-soft: #e1f2e8; --code-bg: #eef0f4;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161d; --surface: #181d26; --fg: #e3e7ee; --muted: #9aa4b5; --line: #2a313d;
+  --accent: #8fb0f2; --accent-soft: #1f2a40; --on-accent: #12161d;
+  --warn: #e8b85a; --warn-soft: #2e2615; --ok: #6fcf9b; --ok-soft: #16301f; --code-bg: #1f2530; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #181d26; --fg: #e3e7ee; --muted: #9aa4b5; --line: #2a313d;
+  --accent: #8fb0f2; --accent-soft: #1f2a40; --on-accent: #12161d;
+  --warn: #e8b85a; --warn-soft: #2e2615; --ok: #6fcf9b; --ok-soft: #16301f; --code-bg: #1f2530; color-scheme: dark }
+/* Print always uses the light tokens (same specificity as the dark rules above, declared later). */
+@media print { :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
+  --bg: #ffffff; --surface: #ffffff; --fg: #111111; --muted: #444444; --line: #bbbbbb;
+  --accent: #1d3f86; --accent-soft: #eef2fb; --on-accent: #ffffff;
+  --warn: #6b4500; --warn-soft: #fbf1dc; --ok: #14502f; --ok-soft: #e1f2e8; --code-bg: #f1f1f1; color-scheme: light } }
+
+/* Base */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--f-body); }
+main h1 { font: 600 clamp(27px, 5vw, 34px)/1.15 var(--f-display); margin: 0 0 10px; text-wrap: balance; }
+main h2 { font: 600 26px/1.2 var(--f-display); margin: 40px 0 12px; text-wrap: balance; }
+main h3 { font: 600 20px/1.3 var(--f-display); margin: 30px 0 8px; text-wrap: balance; }
+main h4 { font: 600 16px var(--f-display); margin: 22px 0 6px; }
+main p, main li, main dd { max-width: 78ch; overflow-wrap: anywhere; }
+main a { color: var(--accent); }
+code { font: 0.86em var(--f-mono); background: var(--code-bg); border-radius: 3px; padding: 1px 4px; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border-radius: 6px; padding: 12px 14px; overflow-x: auto; font: 13px/1.5 var(--f-mono); margin: 12px 0; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+blockquote { margin: 12px 0; padding: 4px 14px; border-left: 3px solid var(--line); color: var(--muted); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.eyebrow { font: 500 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.meta { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+
+/* Header and the In one minute slot */
+header.top { margin-bottom: 8px; }
+.oneminute { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 4px 18px 12px; margin: 16px 0 0; }
+.oneminute h2 { font-size: 18px; margin: 12px 0 6px; }
+
+/* Overview cards (optional) */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; margin: 24px 0 8px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; }
+main a.card { color: inherit; }
+.card:hover, .card:focus-visible { border-color: var(--accent); }
+.card .k { font: 500 12px var(--f-mono); color: var(--accent); letter-spacing: .04em; }
+.card .t { font: 600 16px/1.25 var(--f-display); }
+.card .d { font-size: 13px; color: var(--muted); flex: 1; }
+.card .f { font: 12px var(--f-mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; }
+
+/* Callouts and chips: the label carries the meaning, color only reinforces it */
+.callout { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 16px; margin: 14px 0; }
+.callout > :first-child { margin-top: 0; } .callout > :last-child { margin-bottom: 0; }
+.callout--warn { background: var(--warn-soft); border-left-color: var(--warn); }
+.callout--ok { background: var(--ok-soft); border-left-color: var(--ok); }
+.callout .label { font: 600 13px var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: var(--accent); }
+.callout--warn .label { color: var(--warn); } .callout--ok .label { color: var(--ok); }
+.chip { display: inline-block; font: 600 12px var(--f-mono); padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.chip--ok { background: var(--ok-soft); color: var(--ok); } .chip--warn { background: var(--warn-soft); color: var(--warn); }
+.chip--muted { background: var(--code-bg); color: var(--muted); }
+
+/* Numbered steps (tutorial and how-to) */
+ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 16px 0; display: grid; gap: 14px; }
+ol.steps > li { counter-increment: step; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 4px 14px; max-width: none; }
+ol.steps > li::before { content: counter(step); grid-row: 1 / span 3; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center;
+  font: 600 15px var(--f-display); color: var(--accent); background: var(--accent-soft); }
+ol.steps > li > * { grid-column: 2; min-width: 0; margin-top: 0; margin-bottom: 0; }
+
+/* Decisions and open questions (optional block) */
+.asks { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 20px 20px; margin: 32px 0; }
+.asks h2 { margin-top: 12px; }
+.asks-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
+.asks-col { min-width: 0; }
+.asks-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--accent); padding-bottom: 6px; margin-bottom: 10px; }
+.asks-head h3 { margin: 0; font-size: 18px; }
+.asks ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.asks .q { font-weight: 600; }
+.asks .a { display: block; color: var(--muted); font-size: 14px; }
+
+/* Glossary (feeds the term popovers) */
+dl.glossary { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 0 20px; margin: 12px 0; }
+dl.glossary dt { padding: 8px 0; border-top: 1px solid var(--line); }
+dl.glossary dd { margin: 0; padding: 8px 0; border-top: 1px solid var(--line); max-width: none; }
+
+/* Footer */
+footer.pagefoot { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 16px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+
+@media (max-width: 960px) { .asks-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { dl.glossary { grid-template-columns: minmax(0, 1fr); } dl.glossary dt { padding-bottom: 0; } dl.glossary dd { border-top: 0; padding-top: 2px; } }
+@media print { .oneminute, .asks, .card { break-inside: avoid; } }
+
+/* reader.css */
+/* /reader.css */
+</style>
+<style>
+/* Plain explanation: hero, comic strip, counted marks, fix card, fine print */
+.hero { background: var(--surface); border: 2px solid var(--warn); border-radius: 10px; padding: 16px 22px; margin: 16px 0; }
+.hero p { font-size: 19px; line-height: 1.45; margin: 0; max-width: 60ch; }
+.hero .eyebrow { font-size: 12px; margin-bottom: 6px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; margin: 16px 0; }
+.panel, .panel.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0; min-width: 0; overflow: visible; }
+.panel svg { display: block; width: 100%; height: auto; color: var(--fg); }
+.panel figcaption { font-size: 14px; line-height: 1.5; margin-top: 8px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.two > div { min-width: 0; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.box h3 { margin-top: 0; }
+.box--hit { border-color: var(--warn); }
+.row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 30px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.row:first-of-type { border-top: 0; }
+.row b { text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; }
+.dots { display: flex; flex-wrap: wrap; gap: 3px; min-height: 14px; }
+.dots i { display: block; width: 11px; height: 11px; border-radius: 3px; background: var(--warn); }
+.dots em { font-style: normal; color: var(--muted); font-size: 12px; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin: 12px 0; }
+.tw table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 14px; }
+.tw th, .tw td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.tw tr:last-child td { border-bottom: 0; }
+.tw th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--bg); }
+</style>
+
+<div class="reader-root" lang="en">
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+
+<nav class="index" id="contents" aria-label="Contents">
+<button class="searchbtn" type="button" id="searchbtn">Search  ( / or Ctrl+K )</button>
+</nav>
+
+<main id="main" data-reader="all" data-id-prefixes="L">
+
+<header class="top" id="top">
+<p class="eyebrow">Driftwood 2.4.0 · Plain explanation · Sample page</p>
+<h1>Why Driftwood also watches size</h1>
+<div class="hero">
+<p class="eyebrow">In one sentence</p>
+<p>If Driftwood only rotated logs on a calendar, <b>one busy day could fill the disk</b> and the application would stop writing its log.</p>
+</div>
+<p class="meta">As of 2026-11-01 · Revision 1 · Sample content: the product and every number on this page are made up.</p>
+</header>
+
+<section id="story" aria-labelledby="story-title">
+<h2 id="story-title">The story, in four panels</h2>
+<p>Picture a mailroom. Letters drop into a <b>bin</b> on the desk. A <b>clerk</b> swaps the full bin for an empty one and boxes the old letters. In Driftwood, the bin is the Live log, the clerk is Driftwood, and the floor of the room is the disk.</p>
+
+<div class="strip">
+
+<figure class="panel diagram" id="panel-1" data-caption="Panel 1: a quiet day">
+<svg viewBox="0 0 320 220" role="img" aria-label="A quiet day: a few letters in the bin, and the clerk swaps the bin at closing time.">
+<rect x="40" y="80" width="100" height="100" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M40 100 H140" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="54" y="150" width="34" height="22" rx="3" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+<rect x="92" y="154" width="34" height="18" rx="3" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+<text x="150" y="104" font-size="11" fill="currentColor">full line</text>
+<text x="90" y="202" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">Bin</text>
+<circle cx="240" cy="110" r="36" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M240 110 V84 M240 110 H258" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+<text x="240" y="172" font-size="13" text-anchor="middle" fill="currentColor">Swap at closing</text>
+</svg>
+<figcaption><b>1. A quiet day.</b> A few letters arrive. The clerk swaps the bin once, at closing time. This is the calendar rule.</figcaption>
+</figure>
+
+<figure class="panel diagram" id="panel-2" data-caption="Panel 2: a rush">
+<svg viewBox="0 0 320 220" role="img" aria-label="A rush: many letters pour into the bin at once.">
+<text x="160" y="30" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">Rush</text>
+<g stroke="currentColor" stroke-width="1.6" fill="none">
+<path d="M30 70 H150"/><path d="M30 100 H150"/><path d="M30 130 H150"/>
+<path d="M144 65 l8 5 -8 5"/><path d="M144 95 l8 5 -8 5"/><path d="M144 125 l8 5 -8 5"/>
+</g>
+<rect x="170" y="60" width="110" height="120" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M170 82 H280" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
+<g fill="var(--surface)" stroke="currentColor" stroke-width="1.4">
+<path d="M184 150 h34 v22 h-34 z"/><path d="M226 150 h34 v22 h-34 z"/><path d="M190 124 h34 v22 h-34 z"/><path d="M232 124 h34 v22 h-34 z"/><path d="M204 96 h34 v22 h-34 z"/>
+</g>
+<text x="225" y="202" font-size="13" text-anchor="middle" fill="currentColor">Bin fills fast</text>
+</svg>
+<figcaption><b>2. A rush.</b> At noon, letters pour in. In Driftwood terms this is a Burst: the application writes far more than usual.</figcaption>
+</figure>
+
+<figure class="panel diagram" id="panel-3" data-caption="Panel 3: the bin overflows">
+<svg viewBox="0 0 320 220" role="img" aria-label="The bin overflows and letters pile on the floor, because the clerk only comes at closing time.">
+<rect x="40" y="70" width="100" height="110" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M40 90 H140" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
+<g fill="var(--surface)" stroke="currentColor" stroke-width="1.4">
+<path d="M52 150 h34 v22 h-34 z"/><path d="M94 150 h34 v22 h-34 z"/><path d="M60 120 h34 v22 h-34 z"/><path d="M98 120 h34 v22 h-34 z"/><path d="M70 90 h34 v22 h-34 z"/><path d="M84 58 h34 v22 h-34 z"/>
+</g>
+<g fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.4">
+<path d="M150 184 h34 v18 h-34 z"/><path d="M188 184 h34 v18 h-34 z"/><path d="M168 166 h34 v18 h-34 z"/>
+</g>
+<path d="M20 204 H300" stroke="currentColor" stroke-width="2"/>
+<circle cx="250" cy="70" r="30" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M250 70 V48 M250 70 V88" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+<text x="250" y="124" font-size="12" text-anchor="middle" fill="currentColor">Closing is</text>
+<text x="250" y="140" font-size="12" text-anchor="middle" fill="currentColor">hours away</text>
+</svg>
+<figcaption><b>3. The bin overflows.</b> The clerk only comes at closing time, so letters spill onto the floor. The Live log grows far past its usual size.</figcaption>
+</figure>
+
+<figure class="panel diagram" id="panel-4" data-caption="Panel 4: the floor is full">
+<svg viewBox="0 0 320 220" role="img" aria-label="The floor is full. A new letter has nowhere to go.">
+<g fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.4">
+<path d="M20 170 h40 v24 h-40 z"/><path d="M64 170 h40 v24 h-40 z"/><path d="M108 170 h40 v24 h-40 z"/><path d="M152 170 h40 v24 h-40 z"/><path d="M196 170 h40 v24 h-40 z"/><path d="M240 170 h40 v24 h-40 z"/>
+<path d="M42 142 h40 v24 h-40 z"/><path d="M86 142 h40 v24 h-40 z"/><path d="M130 142 h40 v24 h-40 z"/><path d="M174 142 h40 v24 h-40 z"/><path d="M218 142 h40 v24 h-40 z"/>
+</g>
+<path d="M10 200 H310" stroke="currentColor" stroke-width="2"/>
+<path d="M140 50 h40 v26 h-40 z" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/>
+<path d="M148 56 l24 14 M172 56 l-24 14" stroke="var(--warn)" stroke-width="2"/>
+<path d="M160 84 V120 M154 114 l6 8 6 -8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="160" y="30" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">No room left</text>
+</svg>
+<figcaption><b>4. The floor is full.</b> The disk has no space left. The application can no longer write its log, and new lines are lost.</figcaption>
+</figure>
+
+</div>
+</section>
+
+<section id="test" aria-labelledby="test-title">
+<h2 id="test-title">What the test showed</h2>
+<p>The same busy-day test, three times for each setting: twelve Live logs, each with a Burst of a different length, on a small disk. Each square is <b>one Live log whose disk filled up</b>.</p>
+<div class="two">
+<div class="box box--hit">
+<h3>Calendar only</h3>
+<div class="row"><span>Run 1</span><div class="dots" data-n="5"></div><b>5</b></div>
+<div class="row"><span>Run 2</span><div class="dots" data-n="7"></div><b>7</b></div>
+<div class="row"><span>Run 3</span><div class="dots" data-n="6"></div><b>6</b></div>
+<p class="meta">18 of 36 Live logs filled their disk.</p>
+</div>
+<div class="box">
+<h3>Calendar and size (the default)</h3>
+<div class="row"><span>Run 1</span><div class="dots"><em>none</em></div><b>0</b></div>
+<div class="row"><span>Run 2</span><div class="dots"><em>none</em></div><b>0</b></div>
+<div class="row"><span>Run 3</span><div class="dots"><em>none</em></div><b>0</b></div>
+<p class="meta">0 of 36.</p>
+</div>
+</div>
+</section>
+
+<section id="why" aria-labelledby="why-title">
+<h2 id="why-title">Why only the calendar rule fails</h2>
+<div class="tw"><table>
+<tr><th></th><th>Calendar only</th><th>Calendar and size</th></tr>
+<tr><td><b>When the clerk swaps the bin</b></td><td>at closing time, once a day</td><td>at closing time, <b>or as soon as the bin passes the full line</b></td></tr>
+<tr><td><b>How often the clerk looks</b></td><td>once a day</td><td>once a minute</td></tr>
+<tr><td><b>Biggest file on a busy day, sample</b></td><td>216 GB</td><td>200 MB</td></tr>
+</table></div>
+<p>A busy day does not wait for closing time. A rule that also looks at the size catches the rush within a minute.</p>
+<div class="callout"><p class="label">Proven, and probable</p><p>The test shows the effect: disks fill with the calendar rule and not with the default. The reason in the table comes from reading the rotation rule, not from the test itself.</p></div>
+</section>
+
+<section id="fix" aria-labelledby="fix-title">
+<h2 id="fix-title">The fix</h2>
+<div class="box">
+<p><b>Swap the bin when it is full, not only at closing time.</b> Driftwood does this by default: a Live log is rotated when it passes <code>max_size</code> (50 MB) or when the schedule is due, whichever comes first.</p>
+</div>
+</section>
+
+<section id="good" aria-labelledby="good-title">
+<h2 id="good-title">What the calendar rule still does well</h2>
+<div class="tw"><table>
+<tr><th>What</th><th>Calendar only</th><th>Calendar and size</th></tr>
+<tr><td>A quiet log is still rotated every day</td><td>yes</td><td>yes</td></tr>
+<tr><td>Number of old copies kept per log</td><td>7</td><td>7</td></tr>
+<tr><td>Old copies named by date</td><td>yes</td><td><b>no, by number</b> (the price, L1)</td></tr>
+</table></div>
+</section>
+
+<section id="technical" aria-labelledby="tech-title">
+<h2 id="tech-title">The same, in technical terms</h2>
+<details>
+<summary>For readers of the configuration</summary>
+<p>Worst-case Live log size, with write rate r, schedule period P and check interval c: time only <code>r × P</code>; size and time <code>max_size + r × c</code>. Sample inputs r = 2.5 MB/s, P = 86,400 s, c = 60 s, <code>max_size = "50MB"</code> give 216 GB and 200 MB. The full argument, with alternatives and limits, is in the Driftwood explanation page.</p>
+</details>
+</section>
+
+<section id="fine-print" aria-labelledby="fine-title">
+<h2 id="fine-title">Fine print</h2>
+<ul>
+<li><b>Where it ran:</b> nowhere. This is a sample page; the test and its numbers are made up to show the layout.</li>
+<li><b>Limits:</b> the size check runs once a minute, so a log can pass <code>max_size</code> by one minute of writes (L2). The application keeps writing to the renamed file until it reopens its log (L3).</li>
+<li><b>Raw data:</b> a real page names the folder or link that holds each run's results here.</li>
+</ul>
+<p class="meta"><span class="defid" id="def-L1">L1</span> Numbered Generation names, not calendar periods. <span class="defid" id="def-L2">L2</span> Check granularity. <span class="defid" id="def-L3">L3</span> Rename window.</p>
+</section>
+
+<section id="glossary">
+<h2>Glossary</h2>
+<dl class="glossary">
+<dt class="defterm">Burst</dt><dd>A short period in which a service writes far above its normal rate.</dd>
+<dt class="defterm">Live log</dt><dd>A log file that an application still writes to. In the story, the bin.</dd>
+<dt class="defterm">Rotation</dt><dd>Renaming a Live log to an old copy and starting an empty one. In the story, the clerk swapping the bin.</dd>
+</dl>
+</section>
+
+<footer class="pagefoot">
+<span>As of 2026-11-01 · Revision 1</span>
+<span>Sample content for the artifact-routing skill.</span>
+<a href="#top">Back to top</a>
+</footer>
+
+</main>
+</div>
+</div>
+
+<script>
+document.querySelectorAll('.dots[data-n]').forEach(function (box) {
+  var n = Number(box.getAttribute('data-n'));
+  for (var k = 0; k < n; k++) box.appendChild(document.createElement('i'));
+});
+</script>
+<script>
+// reader.js
+// /reader.js
+</script>
