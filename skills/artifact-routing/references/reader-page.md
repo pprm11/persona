@@ -133,7 +133,7 @@ The build step (`autolink.py`) is the main linker. The reader script repeats the
 7. Look for `{{`, for `<!--` and for `ref missing` in the DOM; read the console for the missing-ID warning.
 8. After publishing, open the live page and test one hover. The panel can show an old version: check the iframe `src` for the new version.
 
-Mermaid gotchas that break a figure silently (no node with id `in`, no semicolon in a sequence message, legend matching the arrow style) are in `diagrams.md`.
+`build_page.py` runs `scripts/mermaid_gate.py` and exits 1 when a figure breaks a size, label, caption or legend limit of `diagrams.md`. Mermaid gotchas that break a figure silently (no node with id `in`, no semicolon in a sequence message, legend matching the arrow style) are in `diagrams.md`.
 
 ## Features and the types that gain most
 

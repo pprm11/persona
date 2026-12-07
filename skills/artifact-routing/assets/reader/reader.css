@@ -112,6 +112,9 @@ button.copy:hover, button.copy:focus-visible { border-color: var(--accent); }
 /* Figures: bar, viewer, node popovers, edge highlight */
 .diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; margin: 14px 0; }
 .diagram pre.mermaid { background: none; margin: 0; padding: 8px 12px 12px; }
+/* Mermaid sizes each label box once, with the page font as it is at that moment. If that font arrives later and wider, the label would be cut off at the box edge; letting it overflow keeps it readable. Never set another font on labels: the box was measured with the page font. */
+.diagram svg foreignObject { overflow: visible; }
+.diagram svg foreignObject > div { overflow: visible !important; }
 .figbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px 0; font: 12px var(--f-body); }
 .figno { color: var(--muted); text-decoration: none; font-weight: 600; margin-right: auto; }
 .figbtn { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 4px; padding: 4px 10px; font: 12px var(--f-body); cursor: pointer; }
