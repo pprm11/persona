@@ -25,6 +25,19 @@ A diagram earns its place when it shows a relationship that prose or a table sho
 - **Sequence diagrams** start with `autonumber`, so the text can cite "step 4". Add a numbered step list under complex ones.
 - **IDs and terms in labels.** Keep stable IDs and glossary terms in node labels (`R12`, `Router`), so the page can attach the definition on hover.
 
+## Org charts and other wide trees
+
+An org chart fails the size limits first: one lead with ten reports is one rank of ten boxes. A first version of a company map drew 19 nodes in one top-down figure, about 3,400 px wide, and every label shrank below reading size.
+
+- **Overview, then one figure per area.** The overview shows leadership and the areas with their leads, collapsed. Each area gets its own figure. Show a count on a collapsed box ("6 squads") so the reader sees the size of what is hidden. Draw every view from one table of people and teams, so the views do not drift ([Creately](https://creately.com/blog/hr-planning/how-to-make-a-large-org-chart-readable/)).
+- **Stack wide spans.** More than about five reports under one box: turn that figure to `flowchart LR`, so the reports stack in a column, or chain them inside a subgraph with invisible links (`A ~~~ B`). Commercial org chart tools do the same with a compact layout that stacks lower levels under their parent ([Plumsail](https://plumsail.com/docs/orgchart/v1.x/configuration-wizard/layout-chart.html)). A `direction` inside a subgraph is ignored when its nodes link outside it ([mermaid flowchart syntax](https://mermaid.js.org/syntax/flowchart.html)).
+- **A box holds a name and a role.** Line 1 is the team or the person, line 2 the lead or the title. Member lists, dates and sources go in a table next to the figure.
+- **Line style carries the kind of link.** Solid for a stated reporting line, dashed for dotted-line, matrix or inferred links, and the caption legend says which is which ([Lucidchart](https://lucid.co/lucidchart/organizational-chart)). An open or unknown seat gets a dashed border and the word "open" or "unknown" in the label.
+- **Color by area, never alone.** One `classDef` per area, plus a border or shape difference and the area name in the subgraph title or the legend. Text on a block reads at 4.5:1 and a block border at 3:1 against the page ([WCAG 1.4.11](https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html)).
+- **Icons are optional.** When a page uses them, take one MIT, ISC or Apache icon set (Lucide, Tabler, Phosphor, Material Symbols) and keep its license notice. Mermaid labels cannot hold inline SVG, so icons go in the tables and cards around the figure, not inside nodes.
+- **Brand palette.** When the reader's organization has a visual standard, the local policy of this skill names it. Use its colors in the `classDef` lines and still check the contrast of each pair.
+- **The text version is required.** An org chart is a complex graphic: the same reporting lines must be in a table or nested list on the page ([UC Berkeley DAP](https://dap.berkeley.edu/node/138)).
+
 ## Hand-drawn SVG figures
 
 Use mermaid when it can draw the figure. When a figure is hand-written `<svg>` with `<text>`, labels do not wrap and nothing warns when one runs past its box. A published tutorial shipped three such figures with labels wider than their boxes, because nobody looked at the render.
@@ -43,6 +56,7 @@ Use mermaid when it can draw the figure. When a figure is hand-written `<svg>` w
 
 ## Measure and validate
 
+0. `python -I scripts/mermaid_gate.py PAGE.html` checks the limits above without a browser: node and subgraph count, label length and lines, reserved ids, caption, legend, `classDef`, and an estimated width and height from the layout ranks. `build_page.py` runs it on every build and exits 1 on a blocking finding. The estimate can miss a figure that is still too wide, so steps 1 to 4 stay.
 1. `python -I scripts/mermaid/extract.py <files>` (Markdown or the built HTML page) writes `diagrams.json` to the current working directory. Copy `measure.html` and `search.js` there before serving it; do not write into the installed skill directory.
 2. Serve that working directory (`python -m http.server`), open `measure.html`, run `await measure({tight: true})` for width and height of each block. Run `await best(1000, 1300)` for the best direction per flowchart.
 3. Parse check: Copy `package.json` and `check.mjs` to a working directory, install its dependencies there, then run `node check.mjs <files>`. All blocks must pass, and a file with zero blocks is a warning to read.
@@ -56,6 +70,7 @@ Use mermaid when it can draw the figure. When a figure is hand-written `<svg>` w
 - Background `box` colors in sequence diagrams need `rgb()` or `rgba()`, hex reads as a comment.
 - The host renders with a strict security level. `click`, `href`, `callback` and tooltip directives inside the diagram are ignored. Do not rely on them. Put links in the text, and let the page script work on the rendered SVG.
 - Render with the host's mermaid version. Internal class and id names (`g.node`, `flowchart-<id>-<n>`, `LS-`/`LE-` edge classes) change between versions, so scripts must tolerate a miss.
+- Never set a font on diagram labels, in the init line or in CSS. The host renders mermaid with the page font and sizes each label box once, with that font as it is at that moment. A probe page on 2026-12-07 measured it: labels drawn in the page font fit their boxes (0 of 21 too wide); the same labels forced to Arial were cut off (2 of 7 per figure), and the init `fontFamily` was not used for the labels. A web font that arrives after the render is wider than its box, so `reader.css` lets labels overflow instead of cutting them, and an init `padding` of 16 leaves room. `mermaid_gate.py` warns on any `fontFamily`.
 - Mermaid reads theme colors as hex, not CSS variables. Fixed `classDef` hexes are safer than variables, and they must read in both themes.
 - Diagrams render natively from `<pre class="mermaid">`. In a Markdown source, a fenced block is copied into that element by hand when you build the page.
 

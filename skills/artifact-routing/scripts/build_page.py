@@ -88,7 +88,7 @@ def main(argv=None):
     if not args.autolink:
         out_path.write_text(built, encoding="utf-8", newline="")
         print(f"built {out_path} ({len(built.encode('utf-8'))} bytes)")
-        return 0
+        return mermaid_gate(out_path)
     prefixes = args.prefixes if args.prefixes else page_prefixes(built)
     with tempfile.TemporaryDirectory() as tmp:
         stage = pathlib.Path(tmp) / "stage.html"
@@ -102,8 +102,21 @@ def main(argv=None):
             return 1
         out_path.write_text(staged_out.read_text(encoding="utf-8"), encoding="utf-8", newline="")
     print(f"built {out_path} ({out_path.stat().st_size} bytes), autolink exit {code}")
-    return 1 if code else 0
+    return max(1 if code else 0, mermaid_gate(out_path))
 
+
+def mermaid_gate(path):
+    """Run scripts/mermaid_gate.py on the built page: 1 when a figure breaks a limit of references/diagrams.md."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import mermaid_gate as gate
+    found = gate.check(path.read_text(encoding="utf-8"), str(path))
+    for f in found:
+        print(f"mermaid: {f}", file=sys.stderr)
+    if any(f.level == "block" for f in found):
+        print("error: mermaid figures break the limits in references/diagrams.md; the page is written but not ready",
+              file=sys.stderr)
+        return 1
+    return 0
 
 if __name__ == "__main__":
     sys.exit(main())
