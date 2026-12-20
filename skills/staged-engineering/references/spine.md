@@ -39,6 +39,21 @@ Coherence checks at every stage close, answered in the trace:
 | SP-4 | No term, number or name changed meaning between stages; one term per concept across the series |
 | SP-5 | The open questions of the earlier stages are either answered, carried with the same owner, or closed with the reason |
 | SP-6 | The opening restates the result this stage builds on, and the end hands over what the next stage needs |
+| SP-7 | Every applicable item defined upstream has a substantive downstream use, an explained exclusion, or an explicit unresolved gap |
+| SP-8 | Values for the same quantity agree across stages, or their differences and comparable scope are explained |
+| SP-9 | Each material term keeps its meaning, or a change is defined and traced |
+| SP-10 | Each applicable open question remains visible with its owner and disposition |
+| SP-11 | Sources supporting material upstream claims remain traceable where those claims are used later |
+| SP-12 | Material contradictions between sources are reconciled or recorded as unresolved with an owner |
+
+How to check, using the working trace and source locations:
+
+- **Items (SP-7):** list upstream decisions, goals, rules, constraints and findings; match each to its downstream effect. A mention alone is not a use. Record justified non-applicability and gaps.
+- **Numbers (SP-8):** compare each labeled quantity with its source, unit, population, window, denominator and status. Explain differences only with evidence; otherwise retain both and open a question.
+- **Terms (SP-9):** compare definitions and examples across stages; record an intentional change and its consequences.
+- **Questions (SP-10):** compare question registers and decisions; trace each answer or closure, or carry the question and owner forward.
+- **Sources (SP-11):** follow decision-driving claims back to their sources and forward to their use. Link the source or its trace; explain why a source no longer applies.
+- **Contradictions (SP-12):** read both cited passages in context, record the conflict and evidence for its resolution; if authority or facts are unclear, retain both and assign the question.
 
 The lexical part of SP-1 and SP-2 runs as:
 
@@ -46,4 +61,4 @@ The lexical part of SP-1 and SP-2 runs as:
 python -I scripts/check_spine.py --spine spine.txt --orphan-prefix G --orphan-prefix BR <stage files in order>
 ```
 
-A separate coherence reviewer answers SP-1 to SP-6 using the working Markdown, spine file and consecutive stages side by side, with the list of items each earlier stage produced. A page-only cold reader answers RE checks instead. Run it for each pair of consecutive stages, and once for the whole series at the end.
+A separate coherence reviewer answers SP-1 to SP-12 using the working Markdown, spine file and consecutive stages side by side, with the list of items each earlier stage produced. Record source and destination locations, status (used, excluded with reason, missing, changed or contradicted), evidence and disposition. Verify matches in context: lexical hits are candidates, not proof of use or agreement. A page-only cold reader answers RE checks instead. Run it for each pair of consecutive stages, and once for the whole series at the end.

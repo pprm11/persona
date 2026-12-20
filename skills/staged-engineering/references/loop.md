@@ -51,6 +51,8 @@ Before returning, write one sentence with the premise that failed and its eviden
 
 When the later stage changes an item defined earlier (a sub-objective split, a rule, a term), re-run the spine check on all stages after the one that changed, and the coherence checks of [spine](spine.md). Also run the check between consecutive stages whenever a stage closes: an item that the new stage drops or invents is a return to the stage that owns it. Plans are living: update the plan, stage order and pending documents when a stage produces new information, and keep the plan's own list of documents in step with what was built.
 
+At series end, follow each material thread across all applicable stages, including nonconsecutive dependencies, using the coherence pass in [quality-gates](quality-gates.md). Return to the owning stage when evidence changes a premise; record unresolved conflicts and their owners rather than silently choosing a source.
+
 ## Define the triggers
 
 A return must not depend on memory. List the signals that reopen a stage, each with a limit and the moment it is checked:
