@@ -36,7 +36,7 @@ Coherence checks at every stage close, answered in the trace:
 | SP-1 | Every spine item has a row in this stage, or an `n/a` line with a reason |
 | SP-2 | Every element of this stage traces to a spine item or to a binding constraint (no orphan) |
 | SP-3 | Every as-is constraint, market verdict and decision of the earlier stages that applies here is used, or its non-use is stated |
-| SP-4 | No term, number or name changed meaning between stages; one term per concept across the series |
+| SP-4 | No term, number or name drifts in meaning between stages without a defined, traced change; one term per concept across the series |
 | SP-5 | The open questions of the earlier stages are either answered, carried with the same owner, or closed with the reason |
 | SP-6 | The opening restates the result this stage builds on, and the end hands over what the next stage needs |
 | SP-7 | Every applicable item defined upstream has a substantive downstream use, an explained exclusion, or an explicit unresolved gap |
@@ -48,7 +48,7 @@ Coherence checks at every stage close, answered in the trace:
 
 How to check, using the working trace and source locations:
 
-- **Items (SP-7):** list upstream decisions, goals, rules, constraints and findings; match each to its downstream effect. A mention alone is not a use. Record justified non-applicability and gaps.
+- **Items (SP-7):** list upstream decisions, goals, rules, constraints, findings, removed items and risks (a removal maps to a decision, a risk to a constraint or finding); match each to its downstream effect. A mention alone is not a use. Record justified non-applicability and gaps.
 - **Numbers (SP-8):** compare each labeled quantity with its source, unit, population, window, denominator and status. Explain differences only with evidence; otherwise retain both and open a question.
 - **Terms (SP-9):** compare definitions and examples across stages; record an intentional change and its consequences.
 - **Questions (SP-10):** compare question registers and decisions; trace each answer or closure, or carry the question and owner forward.
