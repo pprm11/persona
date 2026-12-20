@@ -74,7 +74,7 @@ A reference row has an ID in its first column, so every option, command, key and
 - Prefer a DOI, an RFC number, a standard number or an archive URL over a bare page URL.
 - Write the access date next to every web source: "accessed 2026-11-01". Without a date the reader cannot judge staleness.
 - A source you could not reach follows the claim table in `components.md` (Evidence and citations), never a silent omission.
-- Never link a private conversation, ticket or inbox from a shareable page. Write the fact and its date: "Team decision, YYYY-MM-DD".
+- Never link a private conversation, ticket or inbox from a shareable page. Write the fact itself, with no "decided by" or "decided on" label. A date stays only next to a measured number ("as of ...").
 
 ## Link decay
 

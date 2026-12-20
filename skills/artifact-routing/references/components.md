@@ -80,7 +80,7 @@ Never renumber or delete. A changed decision is a new record, and the old one re
 ## Owner decisions
 
 - An answer from an owner is source. Do not reword it. Record it in a decisions file with a date and apply it at once.
-- Attribute with "Team decision, YYYY-MM-DD". A person's name appears only as owner of a question or component.
+- Do not label a statement with who or when it was decided ("Team decision, date", "decided on", "agreed on"). State the rule or fact. The owner and date of a decision live in the decisions file, not on the page. A person's name appears only as owner of a question or component, or as the named source of a rule with authority over it. A dated "as of" stays next to a measured number.
 - A conflict between the draft and a decision becomes a question for its owner. It is never a silent correction.
 - A shareable page never cites private chat, direct messages or "X said". Strip chat links and `[S#]` source markers before publishing.
 
