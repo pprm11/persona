@@ -21,7 +21,7 @@ A series has two layers. The **working layer** (traces, decisions file, return l
 | Pattern | Examples | Where it goes instead |
 |---|---|---|
 | Process narrative | votes, councils, judges, seats, sorters, rounds, "written blind", "the reviewers broke this", "first we thought" | The review records of the working layer |
-| Attribution of goals and decisions to people | "the owner's two goals", "X decided", "at the request of X", "approved by X" | State goals and decisions as design facts; date decisions. Name a person only as owner of an open question or component, or as the source of a rule they have authority over, with an openable link |
+| Attribution of goals and decisions, including decision dates | "the owner's two goals", "X decided", "Team decision, 20/12/2026", "decided on 20 December" | State the rule or fact only. Record the owner, date and effect in `decisions-rN.md` in the working layer. A dated "as of" belongs only next to a measured number or time-limited fact. Name a person only as owner of an open question or component, or as the authoritative source of a rule with an openable link |
 | Tools and models | model names, number of agents, spend, "checked by", "Checked and passes" | A separate method note for the requester, if they ask for one |
 | Candidates that lost the process | finalists, discarded runs, "alternatives that lost" tables, "strongest objections that survived" | Nowhere. Engineering alternatives stay where the template asks for them (market study, ADR "options considered", HLD "alternatives of the design"), written as what was compared and why it loses in the design's own terms |
 | Revision history | "What changed in revision N", "Revision 4", "earlier versions said", "removed in revision N", stage cards with the revision | Version control, the return log, and a short note in the chat when a revision is delivered. An ADR keeps its status history because that is its content |
@@ -62,4 +62,4 @@ Reviewer checks, yes or no, answered from the page alone:
 | RE-10 | Items are labeled by name; no ID is the only label |
 | RE-11 | The whole page is in the delivery language, written natively |
 | RE-12 | Every section serves the named reader; nothing is there only because it was produced |
-| RE-13 | Goals and decisions are not attributed to people; decisions are dated design facts, and names appear only for an open question or component owner, or a rule's authoritative source with an openable link |
+| RE-13 | Goals and decisions have no decision owner or date label; the reader edition states the rule or fact only. The working-layer `decisions-rN.md` records owner, date and effect. A dated "as of" appears only next to a measured number or time-limited fact. Names appear only for an open question or component owner, or a rule's authoritative source with an openable link |

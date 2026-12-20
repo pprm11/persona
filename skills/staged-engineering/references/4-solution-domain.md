@@ -30,7 +30,7 @@ Series: ...
 
 1. Trace: each BR# and R# from stage 1 and each AS# from the as-is → an aggregate, invariant, command or policy. A requirement with no home is a hole; an element with no requirement is an orphan (remove it or justify it).
 2. Testable invariants: each I# later becomes a test or a write condition in the HLD (e.g. "first write wins", "a closed item never reopens").
-3. Neutral placement options when others decide. With a team decision, record "Team decision, date" and move the options to Background.
+3. Neutral placement options when others decide. When a decision is made, state the rule or fact only and move the options to Background. Record the owner, date and effect in `decisions-rN.md` in the working layer. Keep a dated "as of" only next to a measured number or a time-limited fact.
 4. Explicit concurrency policy: what happens when two events arrive together (close × new event, late status × newer one).
 
 ## Rules of the reader edition

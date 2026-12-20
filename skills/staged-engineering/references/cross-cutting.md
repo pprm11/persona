@@ -2,8 +2,8 @@
 
 ## Source and decisions
 
-- Team decisions file (`decisions-rN.md`): `| Id | Topic | Decision | Effect on the series |`, one row per owner answer or routine choice, with a date. A decision the user gives in the conversation goes into the file at once (an agent once reopened a question because the file still said "pending").
-- In the document: "Team decision, DD/MM/YYYY". Do not attribute goals or decisions to people; names appear only as owners of open questions or components, or as authoritative sources of rules with openable links, per [reader-edition](reader-edition.md).
+- Team decisions file (`decisions-rN.md`): `| Id | Topic | Decision | Owner | Date | Effect on the series |`, one row per owner answer or routine choice, with a date. A decision the user gives in the conversation goes into the file at once (an agent once reopened a question because the file still said "pending").
+- In the reader edition, state the rule or fact only. Record the owner, date and effect in `decisions-rN.md`. Keep a dated "as of" only next to a measured number or a time-limited fact. Do not attribute goals or decisions to people; names appear only as owners of open questions or components, or as authoritative sources of rules with openable links, per [reader-edition](reader-edition.md).
 - Questions for the owners are always explicit: Q#, the question, the owner, what changes with each answer. In the artifact, a "Decisions and open questions" block with a copy button helps the user send them.
 - A dated document: what was "current" may have passed. Write "as of <date>".
 - Reference to another series or a document outside this series: a link with a date; if the content is not reachable, a Q# with an owner.

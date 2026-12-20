@@ -2,7 +2,7 @@
 """Lexical checks on a reader page (built HTML or Markdown) of a staged-engineering series.
 
 Hard findings (exit 1): work-file names, local paths, process narrative, revision history,
-first-person process, attribution of goals or decisions. Soft findings (exit 1 only with --strict): internal codes used as labels,
+first-person process, attribution of goals or decisions, including decision labels and dates. Soft findings (exit 1 only with --strict): internal codes used as labels,
 numbers repeated across the page, size above --max-words, fewer diagrams than --min-diagrams.
 
 These checks are lexical. They catch the patterns that are easy to see in text; a reviewer still
@@ -52,7 +52,14 @@ FIRST_PERSON = [
 ]
 # Names retain case sensitivity even though lexical searches are case-insensitive.
 PERSON = r"(?:(?-i:[A-Z][a-z]+)|the (?:owner|user|team lead))"
+MONTH = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+DATE = rf"(?:\d{{1,4}}(?:[/-]\d{{1,2}}(?:[/-]\d{{2,4}})?)?|{MONTH})\b"
 ATTRIBUTION = [
+    r"\bteam decision\b",
+    rf"\bdecision of (?:the team|{DATE})\b",
+    r"\b(?:decided|agreed|accepted|approved)\s+on\b",
+    rf"\b(?:decided|agreed|accepted|approved|settled)\s+in\s+{DATE}",
+    rf"\bsettled\s+on\s+{DATE}",
     rf"\b(?:decided|approved|accepted|requested|asked|chosen|set)\s+by\s+{PERSON}\b",
     r"\bat the request of\b",
     rf"\b(?:per|on)\s+{PERSON}['’]s\s+request\b",

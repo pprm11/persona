@@ -17,7 +17,8 @@ Series: 1 problem domain (this document) · 2 [as-is](...) · 3 [market study](.
 ## Assumptions              A#: working answers, each with what would change if wrong
 ## Context
 ### Current state           short; the detail lives in the as-is stage
-### Decisions of <date> that shape the problem   "Team decision, DD/MM/YYYY", no quotes, no names
+### Decisions that shape the problem
+State each rule or fact only. Record the owner, date and effect in `decisions-rN.md` in the working layer. Keep a dated "as of" only next to a measured number or a time-limited fact.
 ### <Flow around one unit of work>               e.g. traffic around one Conversation
 ## Domain vision          up to five sentences, no technical term
 ## Problem domain
