@@ -20,7 +20,7 @@ A1 structure (C4 context and containers) · A2 deploy and environments · A3 pip
 Series: ...
 <one paragraph: what this stage records, link to the full as-is report>
 ## In one minute            4 to 6 sentences, answer first, the ask (who confirms which NOT VERIFIED item), with tags
-## What changed in revision N
+## Objective by objective   for each sub-objective and rule of stage 1: today's indicator value (per day over the recent window), what meets it, what violates it, with proof and a real example
 ## What the as-is means for <the design>   AS1, AS2...: one constraint each, with the fact's tag and the BR#/R#/A# it touches
 ## 1 Orientation · 2 Product by environment · 3 Facts that most change decisions · 4 Top risks, stated as facts
 ## 5 Questions for <owner> · 6 Not verified · 7 Recheck of <date> · 8 How to read the full report · 9 More views (diagrams)
@@ -31,6 +31,25 @@ The as-is ids (A1, P2, X1...) collide with the series ids, so the build does not
 ## No live access
 
 When live checks are not permitted: `evidence/` keeps the file reads (the `git show` command and the excerpt) and the NOT VERIFIED list, each item with the read command that would verify it and who can run it. The A1 to A7 report and the recheck stay as an accepted limit L# in the README. In a one-day run, the recheck is a re-read of the files at the end of the day, recorded as such. Sections 1, 2 and 7 still apply, with what the files show and NOT VERIFIED for the rest.
+
+## Rules of the reader edition
+
+Facts carry the source the reader can open (code at a commit, a command output summarized with its window and sample size). A working-file name is never the source. Tags such as LIVE and NOT VERIFIED are defined once in a legend and explained in words; do not flood the page with them. Where a fact cannot be verified, first try to close it; the rest goes in one section at the end.
+
+## Diagrams required
+
+Context and containers of what exists today; the path of one request or unit of work end to end; where decisions are made today (a map of places, with the ones that bypass the shared path). Per-day indicator series as a chart or a table.
+
+## Reviewer checks (yes or no)
+
+| # | Check |
+|---|---|
+| AI-1 | Every sub-objective and rule of stage 1 has a row: today's value, what meets it, what violates it |
+| AI-2 | Every fact has a source the reader can open or a stated window and sample size |
+| AI-3 | The indicators follow the formula of stage 1 and show the daily values |
+| AI-4 | The page decides nothing and proposes no solution |
+| AI-5 | The diagrams show the real flow, including paths that bypass the shared one |
+| AI-6 | Every claim from documentation, a knowledge base or an earlier report was re-read at the source before use |
 
 ## Done when
 

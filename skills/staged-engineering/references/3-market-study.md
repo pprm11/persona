@@ -11,6 +11,7 @@ Series: ...
 ## Decision frame           needs, segments, R#/AS#, disqualifiers, comparison criteria and unresolved assumptions
 ## Method                   resource ceiling, branching ledger, inclusion/exclusion reasons, source provenance and stopping reason
 ## Alternative landscape    families by how they solve the job; direct, indirect and status-quo alternatives; complements distinguished
+## Comparison against the spine   criteria come from the sub-objectives and rules of stage 1; one row per option family, one column per sub-objective, with evidence in each cell
 ## Comparison by segment    candidates, criterion-level evidence, operating/commercial fit and uncertainty
 ## Adopted, adapted, rejected or unresolved   approach/practice · source · verdict · where in the series · why · what could change it
 ## Public benchmarks        table: number · what it measures · source with date · label · where the series uses it
@@ -31,6 +32,25 @@ Series: ...
 ## Method basis
 
 Alternative families and segmentation adapt the [SBA's market research and competitive analysis, legacy page](https://legacy.sba.gov/es/guia-de-negocios/planifique-su-empresa/investigacion-de-mercado-y-analisis-competitivo), accessed 2026-11-02. At that date the current article URL redirected to a general planning page, so the supporting legacy article is retained. Criteria, uncertainty and sensitivity follow [NASA's Decision Analysis](https://www.nasa.gov/reference/6-8-decision-analysis/). Lifecycle cost and reuse considerations follow [GOV.UK's choosing technology](https://www.gov.uk/service-manual/technology/choosing-technology-an-introduction). Commercial hypotheses use [Strategyzer's Business Model Canvas](https://www.strategyzer.com/library/the-business-model-canvas) as a lens. Iterative retrieval, source lineage and explicit search limitations adapt [Cochrane's searching guidance](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-04), without importing the completeness claims of a systematic review.
+
+## Rules of the reader edition
+
+The study shows the families compared, the evidence and the verdict. It does not tell how the search ran: no ledger of branches, no rounds, no reviewers, no tool or model names. The method section is one short paragraph that gives the ceiling and the stopping reason, in plain words.
+
+## Diagrams required
+
+A map of the alternative families (how each solves the job); a comparison matrix of family against sub-objective; for each adopted pattern, the shape it takes in this system (a small drawing).
+
+## Reviewer checks (yes or no)
+
+| # | Check |
+|---|---|
+| MS-1 | Criteria are the sub-objectives and rules of stage 1, not a generic list |
+| MS-2 | Each family is compared against each sub-objective, with evidence |
+| MS-3 | The current way of working and doing nothing are among the alternatives |
+| MS-4 | Each adopted or adapted practice names where it lands in stages 4 to 6 |
+| MS-5 | Each benchmark is used by a decision, with its denominator and conditions |
+| MS-6 | Pattern references name the pattern and its source (a named architectural, DDD or rules-engine pattern), not just a product |
 
 ## Done when
 

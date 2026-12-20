@@ -47,6 +47,10 @@ Usual returns:
 
 Before returning, write one sentence with the premise that failed and its evidence. Log date, from, to, premise and result in `return-log.md`. The reader documents show only the current state.
 
+## Return across the series
+
+When the later stage changes an item defined earlier (a sub-objective split, a rule, a term), re-run the spine check on all stages after the one that changed, and the coherence checks of [spine](spine.md). Also run the check between consecutive stages whenever a stage closes: an item that the new stage drops or invents is a return to the stage that owns it. Plans are living: update the plan, stage order and pending documents when a stage produces new information, and keep the plan's own list of documents in step with what was built.
+
 ## Define the triggers
 
 A return must not depend on memory. List the signals that reopen a stage, each with a limit and the moment it is checked:
@@ -79,6 +83,12 @@ After each stage, review the plan: is there a stage that no longer changes a dec
 - A brief names the question, the inputs, the output file, what the stage must not contain, the limits and the done condition.
 - Share a folder with the plan, decisions, questions and the return log. A finished stage goes straight to the session that needs it.
 - A session's report is a claim. Open the output before accepting the stage.
+
+## Loops inside and between stages
+
+- **Inside a stage**: draft, independent review, fix, repeat until the pass rule holds or the stop rule applies.
+- **Between stages**: a return, as above. Decide at the start of each stage which kind of return it can trigger, and write the triggers in the plan. If the choice of loop can wait until the moment, say so in the plan and decide then.
+- A panel of reviewers that refines a split or a design runs in a loop with a review, and ends with the stop rule above.
 
 ## Ship small proven fixes early
 

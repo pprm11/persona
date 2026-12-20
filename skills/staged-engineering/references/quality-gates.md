@@ -12,10 +12,14 @@ Pass rule, the same for the three: zero *blocking* findings; each *major* fixed 
 
 Finding format (all three gates): Id · Gate · Severity · Where (file, section, ID) · What · Evidence · Smallest fix. A conflict with a team decision becomes a question for the owners, never a correction. Each reviewer closes with "Checked and passes": what was verified and passed, so it is clear what was covered.
 
+## Reader-edition gate
+
+A fourth check runs on every stage before it closes, because well-written content can still read as machine-made: run `scripts/check_page.py` on the built page and the Markdown, run `scripts/check_spine.py` on the series so far, then answer the yes or no checks in [reader-edition](reader-edition.md) (RE-1 to RE-12) and in [spine](spine.md) (SP-1 to SP-6). The reviewer is an agent that sees only the page and never the working layer. Each stage also has its own yes or no checks at the end of its template. Stop and show numbers when findings do not drop for 2 rounds.
+
 ## Criteria per stage
 
 ### 1 Problem domain
-- **Well written**: "In one minute" with answer and ask; glossary with relevant domain terms and one term per concept; every R# in EARS with BCP 14; each Q# with an owner and the effect of each answer; a cold reader answers "what must be true and how do we know".
+- **Well written**: "In one minute" with answer and ask; domain vision in five sentences; a domain story or event timeline and a subdomain map as drawn diagrams; MECE sub-objectives with a formula per indicator; rules with source, example and near miss; glossary with the team's own terms, "is" and "is not", and one term per concept; every R# in EARS with BCP 14; each Q# with an owner and the effect of each answer; a cold reader answers "what must be true and how do we know".
 - **Correct**: requirements trace from evidenced needs or explicit assumptions through goals to observable acceptance checks. Buyer, user, operator and provider outcomes are distinguished where they differ. Counterexamples cover materially different scoped workflows and incentive conflicts. Each AC would fail if the requirement broke. When a criterion depends on statistical inference, justify its design, thresholds and sample from the decision and available volume. Assumptions the as-is may overturn are marked.
 - **Optimized**: no requirement without a goal or decision behind it (gold plating leaves or becomes a non-goal); scope cut by value; each AC is the cheapest observable signal that proves the requirement; questions ordered by how much they unlock.
 
