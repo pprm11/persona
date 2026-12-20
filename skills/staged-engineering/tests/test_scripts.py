@@ -47,6 +47,38 @@ class CheckPageTests(unittest.TestCase):
                     self.assertEqual(1, code, out)
                     self.assertIn("hard", out)
 
+    def test_file_name_linked_to_code_host_is_a_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            ok_html = self.write(d, "a.html", '<p>See <a href="https://github.com/o/r/blob/abc123/docs/rules.md#L8">rules.md</a>.</p>')
+            ok_md = self.write(d, "a.md", "See [rules.md](https://github.com/o/r/blob/abc123/docs/rules.md#L8).")
+            self.assertEqual(0, run(check_page.main, [ok_html, ok_md])[0])
+            for name, body in {
+                "bare.html": "<p>See rules.md for details.</p>",
+                "other-link.html": '<p>See <a href="https://example.com/rules.md">rules.md</a>.</p>',
+                "mixed.html": '<p><a href="https://github.com/o/r/blob/abc/x.py">x.py</a> and 04-rules.md</p>',
+                "relative.md": "See [rules.md](rules.md).",
+            }.items():
+                with self.subTest(name=name):
+                    code, out = run(check_page.main, [self.write(d, name, body)])
+                    self.assertEqual(1, code, out)
+
+    def test_numbers_ignore_dates_and_ids_and_count_per_section(self):
+        with tempfile.TemporaryDirectory() as d:
+            dates = "<h2>A</h2><p>" + " ".join(f"{i}/12 and {i}/12/2026 and 2026-12-{i:02d}." for i in range(10, 16)) + "</p>"
+            self.assertEqual(0, run(check_page.main, [self.write(d, "dates.html", dates), "--strict"])[0])
+            ids = "<h2>A</h2><p>PR #2155, PR #2155, #2155, card HVEGNIA-1512 and HVEGNIA-1512 again.</p>"
+            self.assertEqual(0, run(check_page.main, [self.write(d, "ids.html", ids), "--strict"])[0])
+            two = "<h2>One</h2><p>52% of transfers.</p><h2>Two</h2><p>52% of transfers, measured on 13/12.</p>"
+            self.assertEqual(0, run(check_page.main, [self.write(d, "sections.html", two), "--strict"])[0])
+            one = "<h2>One</h2><p>52% here, 52% there.</p>"
+            code, out = run(check_page.main, [self.write(d, "same.html", one), "--strict"])
+            self.assertEqual(1, code)
+            self.assertIn("within one section", out)
+            md = "# One\n\n52% here.\n\n# Two\n\n52% there.\n"
+            self.assertEqual(0, run(check_page.main, [self.write(d, "s.md", md), "--strict"])[0])
+            md2 = "# One\n\n52% here and 52% there.\n"
+            self.assertEqual(1, run(check_page.main, [self.write(d, "s2.md", md2), "--strict"])[0])
+
     def test_links_and_code_are_not_reader_text(self):
         with tempfile.TemporaryDirectory() as d:
             page = self.write(d, "p.html", '<a href="https://example.com/a/README.md">the guide</a>'

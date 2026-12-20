@@ -3,7 +3,7 @@
 
 Hard findings (exit 1): work-file names, local paths, process narrative, revision history,
 first-person process, attribution of goals or decisions, including decision labels and dates. Soft findings (exit 1 only with --strict): internal codes used as labels,
-numbers repeated across the page, size above --max-words, fewer diagrams than --min-diagrams.
+numbers repeated within one section (digits in dates and PR or card ids are ignored), size above --max-words, fewer diagrams than --min-diagrams.
 
 These checks are lexical. They catch the patterns that are easy to see in text; a reviewer still
 reads the page for the semantic rules in references/reader-edition.md.
@@ -76,6 +76,16 @@ TAG = re.compile(r"<[^>]+>")
 HREF = re.compile(r"\b(?:href|src)=\"[^\"]*\"", re.I)
 
 
+CODE_HOST = r"https?://(?:www\.)?(?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)/[^\s\"')]*/(?:blob|blame|tree|raw|commit)/[^\s\"')]*"
+CODE_LINK_HTML = re.compile(rf"<a\b[^>]*\bhref\s*=\s*[\"']{CODE_HOST}[\"'][^>]*>.*?</a>", re.I | re.S)
+CODE_LINK_MD = re.compile(rf"\[[^\]]*\]\({CODE_HOST}(?:\s+[^)]*)?\)", re.I)
+
+
+def drop_code_host_links(raw: str) -> str:
+    """A file name shown as a link to a code host is a source the reader can open: it is not a work file."""
+    return CODE_LINK_MD.sub(" ", CODE_LINK_HTML.sub(" ", raw))
+
+
 def visible_text(raw: str, keep_code: bool) -> str:
     text = PRE.sub(" ", raw)
     text = HREF.sub(" ", text)
@@ -104,7 +114,7 @@ def load_terms(path: str | None) -> dict[str, list[str]]:
 def check(raw: str, args: argparse.Namespace, terms: dict[str, list[str]]) -> tuple[list[str], list[str]]:
     hard: list[str] = []
     soft: list[str] = []
-    with_code = visible_text(raw, keep_code=True)
+    with_code = visible_text(drop_code_host_links(raw), keep_code=True)
     prose = visible_text(raw, keep_code=False)
     allowed = {x.casefold() for x in args.allow_term}
     destinations = re.findall(r'''(?:href|src)\s*=\s*["']([^"']+)["']|\]\(([^)\s]+)(?:\s+[^)]*)?\)''', raw, re.I)
@@ -129,10 +139,9 @@ def check(raw: str, args: argparse.Namespace, terms: dict[str, list[str]]) -> tu
     codes = Counter(c for c in CODE_LABEL.findall(prose) if c not in set(args.allow_code))
     if codes:
         soft.append("internal codes as labels: " + ", ".join(f"{k} x{v}" for k, v in codes.most_common(15)))
-    numbers = number_counts(prose)
-    repeated = [(n, c) for n, c in numbers.most_common() if c > args.number_repeats]
+    repeated = repeated_in_section(raw, args.number_repeats)
     if repeated:
-        soft.append("numbers repeated: " + ", ".join(f"{n} x{c}" for n, c in repeated[:15]))
+        soft.append("numbers repeated within one section: " + ", ".join(f"{n} x{c}" for n, c in repeated[:15]))
     words = len(re.findall(r"\w+", prose))
     if args.max_words and words > args.max_words:
         soft.append(f"size: {words} words, ceiling {args.max_words}")
@@ -142,7 +151,23 @@ def check(raw: str, args: argparse.Namespace, terms: dict[str, list[str]]) -> tu
     return hard, soft
 
 
+DATE = re.compile(r"\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{1,2}\.\d{2,4}\b")
+ID_REF = re.compile(r"(?:#|\bPR\s?#?|\bGH-?)\d+\b|\b[A-Z][A-Z0-9]{1,}-\d+\b")
+SECTION_SPLIT = re.compile(r"(?=<h[1-6]\b)|(?m:^(?=#{1,6}\s))", re.I)
+
+
+def repeated_in_section(raw: str, limit: int) -> list[tuple[str, int]]:
+    """Numbers repeated more than `limit` times inside one section (a heading starts a section)."""
+    worst: Counter = Counter()
+    for chunk in SECTION_SPLIT.split(raw):
+        for n, c in number_counts(visible_text(chunk, keep_code=False)).items():
+            worst[n] = max(worst[n], c)
+    return [(n, c) for n, c in worst.most_common() if c > limit]
+
+
 def number_counts(text: str) -> Counter:
+    text = DATE.sub(" ", text)  # digits inside dates are not figures
+    text = ID_REF.sub(" ", text)  # PR and card ids are not figures
     text = re.sub(r"(?m)^\s*\d+[.)]\s+", "", text)
     return Counter(n.replace(" ", "") for n in NUMBER.findall(text) if not YEAR.fullmatch(n))
 
