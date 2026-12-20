@@ -37,7 +37,12 @@ def cited(ident: str, text: str) -> bool:
 
 
 def declared_out(ident: str, text: str, marker: str = "n/a") -> bool:
-    return re.search(rf"^\s*[-*]?\s*{re.escape(marker)}\s*:\s*{re.escape(ident)}\s*:", text, re.I | re.M) is not None
+    return out_reason(ident, text, marker) is not None
+
+
+def out_reason(ident: str, text: str, marker: str) -> str | None:
+    match = re.search(rf"^[ \t]*[-*]?[ \t]*{re.escape(marker)}[ \t]*:[ \t]*{re.escape(ident)}[ \t]*:[ \t]*(\S[^\n]*)", text, re.I | re.M)
+    return match.group(1).strip() if match else None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -51,8 +56,9 @@ def main(argv: list[str] | None = None) -> int:
     known = {i for i, _ in spine}
     failed = False
     for stage in args.stages:
-        text = Path(stage).read_text(encoding="utf-8")
-        missing = [f"{i} ({n})" if n else i for i, n in spine if not cited(i, text) and not declared_out(i, text, args.out_marker)]
+        text = re.sub(r"<!--.*?-->", "", Path(stage).read_text(encoding="utf-8"), flags=re.S)
+        citations = re.sub(rf"^[ \t]*[-*]?[ \t]*{re.escape(args.out_marker)}[ \t]*:.*$", "", text, flags=re.I | re.M)
+        missing = [f"{i} ({n})" if n else i for i, n in spine if not cited(i, citations) and not declared_out(i, text, args.out_marker)]
         orphans = []
         for prefix in args.orphan_prefix:
             found = set(re.findall(rf"(?<![\w.-])({re.escape(prefix)}-?\d+(?:\.\d+)*)(?![\w-])", text))
@@ -62,6 +68,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{status} {stage}: {len(spine) - len(missing)}/{len(spine)} spine items used")
         for item in missing:
             print(f"  missing  {item}")
+        for ident, _ in spine:
+            reason = out_reason(ident, text, args.out_marker)
+            if reason and not cited(ident, citations):
+                print(f"  out of scope: {ident}: {reason}")
         for item in orphans:
             print(f"  orphan   {item}")
     return 1 if failed else 0

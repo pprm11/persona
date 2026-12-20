@@ -2,7 +2,7 @@
 
 The problem domain is a page of its own. Reader: whoever decides whether the problem and the requirements are right (platform team, business owner). It never carries solution content: no model, prompt, table or benchmark of a candidate solution. Evaluation of a solution belongs to stages 3 to 5. This stage is the source of all the others. Preserve user-imposed business, ownership and delivery constraints, including an already chosen product or framework. Distinguish those binding choices from implementation technology still open for later stages.
 
-## Skeleton (English by default; translate only for an explicitly requested edition, keeping this order)
+## Skeleton (use the delivery language set for the series, keeping this order)
 
 ```
 # RFC: <topic>, problem domain
@@ -13,14 +13,13 @@ Series: 1 problem domain (this document) · 2 [as-is](...) · 3 [market study](.
 ## Conventions              BCP 14 keywords (MUST/SHOULD/MAY), EARS (WHEN, WHILE, IF ... THEN), ID kinds
 ## Motivation               the unresolved need, who feels it, consequence of doing nothing
 ## Stakeholders and outcomes   buyer, user, beneficiary, operator and provider where distinct; needs, incentives and conflicts. Mark each need and conflict as evidenced, inferred or owner-decided; cite the source or say how to verify it
-## Goals and non-goals      G#, N#
+## Goal, sub-objectives and non-goals   G#, N#; goal as an outcome; a MECE split with an indicator (formula, baseline, target, "reached" rule) per sub-objective; proof with real cases (see spine.md)
 ## Assumptions              A#: working answers, each with what would change if wrong
 ## Context
 ### Current state           short; the detail lives in the as-is stage
 ### Decisions of <date> that shape the problem   "Team decision, DD/MM/YYYY", no quotes, no names
 ### <Flow around one unit of work>               e.g. traffic around one Conversation
 ## Domain vision          up to five sentences, no technical term
-## Goal and sub-objectives   the goal as an outcome; a MECE split with an indicator (formula, baseline, target, "reached" rule) per sub-objective; the proof of the split with real cases (see spine.md)
 ## Problem domain
 ### Domain story / event timeline   DIAGRAM: actors, work objects and business verbs, numbered; past-tense events, policies ("whenever X, then Y"), hot spots. No system, database or model
 ### Subdomains            core / supporting / generic, each with a one-line reason; DIAGRAM: subdomain map or core domain chart
@@ -68,7 +67,7 @@ Domain story or event timeline (no systems); subdomain map with the reason for e
 | DP-8 | Policies are separate from the commands that trigger them |
 | DP-9 | Each outcome has a baseline with source, a target and a measurement method |
 | DP-10 | Each requirement points to a rule or a goal |
-| DP-11 | The text names no database, API, framework, model or prompt, and carries no result of a solution benchmark |
+| DP-11 | The text may name binding choices already made by the user, including a chosen product or framework and constraints; it introduces no solution choices and carries no solution benchmark results |
 | DP-12 | The sub-objectives are MECE, each has an indicator, and the split is proved with real cases |
 | DP-13 | Every open question has an owner and the effect of each answer |
 

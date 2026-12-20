@@ -34,9 +34,9 @@ LOCAL_PATH = re.compile(
     re.I,
 )
 PROCESS = [
-    r"\bvot(?:e|es|ed|ing)\b", r"\bcouncil\b", r"\bjudges?\b", r"\bseats?\b", r"\bsorters?\b",
+    r"\bvot(?:e|es|ed|ing)\b", r"\bcouncil\b", r"\bthe judges\b", r"\b\d+ seats? proposed\b", r"\bwritten blind\b",
     r"\breview(?:er)?s?\s+(?:round|pass)\b", r"\b(?:first|second|third|last|\d+(?:st|nd|rd|th)?)\s+round\b",
-    r"\bround\s+\d+\b", r"\bblind(?:ly)?\b", r"\bfinalists?\b", r"\bcandidates? that lost\b",
+    r"\bround\s+\d+\b", r"\bcandidates? that lost\b",
     r"\b(?:opus|sonnet|haiku|claude|codex|gpt-?\d[\w.-]*|gemini|llama|mistral)\b",
     r"\bsub-?agents?\b", r"\bsub-?sessions?\b", r"\bchecked and passes\b", r"\bgate record\b",
     r"\bhow this (?:page|document) was (?:made|built|produced)\b",
@@ -51,7 +51,7 @@ FIRST_PERSON = [
     r"\bwe (?:voted|ran|reviewed|first thought|tried)\b", r"\bour reading\b", r"\bfirst we\b",
 ]
 CODE_LABEL = re.compile(r"(?<![\w#/.-])(?:[A-Z]{1,4}-?\d{1,3}(?:\.\d{1,2})?)(?![\w.-])")
-NUMBER = re.compile(r"(?<![\w.,])(\d{1,3}(?:[.,]\d{3})+|\d{3,}|\d+(?:[.,]\d+)?\s?%)(?![\w])")
+NUMBER = re.compile(r"(?<![\w.,])(\d+(?:[.,]\d+)?\s?%|\d{1,3}(?:[.,]\d{3})+|\d{2,})(?![\w])")
 YEAR = re.compile(r"(?:19|20)\d\d")
 DIAGRAM = re.compile(r"<svg\b|<figure\b|```mermaid|class=\"mermaid\"|!\[[^\]]*\]\([^)]+\.(?:svg|png)\)", re.I)
 PRE = re.compile(r"<(script|style)\b.*?</\1>", re.I | re.S)
@@ -65,7 +65,8 @@ def visible_text(raw: str, keep_code: bool) -> str:
     text = HREF.sub(" ", text)
     if not keep_code:
         text = CODE_BLOCK.sub(" ", text)
-    text = TAG.sub(" ", text)
+    text = re.sub(r"</?(?:p|div|h[1-6]|li|br|tr|td|th|section|article)\b[^>]*>", " ", text, flags=re.I)
+    text = TAG.sub("", text)
     text = re.sub(r"\]\([^)]*\)", "]", text)  # Markdown link targets are not reader text
     return html.unescape(text)
 
@@ -89,7 +90,10 @@ def check(raw: str, args: argparse.Namespace, terms: dict[str, list[str]]) -> tu
     soft: list[str] = []
     with_code = visible_text(raw, keep_code=True)
     prose = visible_text(raw, keep_code=False)
-    files = sorted(set(WORK_FILE.findall(with_code)))
+    allowed = {x.casefold() for x in args.allow_term}
+    destinations = re.findall(r'''(?:href|src)\s*=\s*["']([^"']+)["']|\]\(([^)\s]+)(?:\s+[^)]*)?\)''', raw, re.I)
+    relative = ' '.join(url for pair in destinations for url in pair if url and not re.match(r'https?://', url, re.I))
+    files = sorted({x for x in WORK_FILE.findall(with_code + ' ' + relative) if x.casefold() not in allowed})
     if files:
         hard.append(f"work-file names: {', '.join(files[:12])}")
     paths = sorted(set(LOCAL_PATH.findall(raw)))
@@ -101,30 +105,49 @@ def check(raw: str, args: argparse.Namespace, terms: dict[str, list[str]]) -> tu
         ("first_person", FIRST_PERSON, "first-person process"),
         ("invented", [], "invented terms"),
     ):
-        hits = find(base + terms.get(kind, []), prose)
+        hits = [h for h in find(base + terms.get(kind, []), prose) if h.casefold() not in allowed]
         if hits:
             counts = Counter(h.lower() for h in hits)
             hard.append(f"{label}: " + ", ".join(f"{k} x{v}" for k, v in counts.most_common(12)))
     codes = Counter(c for c in CODE_LABEL.findall(prose) if c not in set(args.allow_code))
     if codes:
         soft.append("internal codes as labels: " + ", ".join(f"{k} x{v}" for k, v in codes.most_common(15)))
-    numbers = Counter(n.replace(" ", "") for n in NUMBER.findall(prose) if not YEAR.fullmatch(n))
+    numbers = number_counts(prose)
     repeated = [(n, c) for n, c in numbers.most_common() if c > args.number_repeats]
     if repeated:
         soft.append("numbers repeated: " + ", ".join(f"{n} x{c}" for n, c in repeated[:15]))
     words = len(re.findall(r"\w+", prose))
     if args.max_words and words > args.max_words:
         soft.append(f"size: {words} words, ceiling {args.max_words}")
-    diagrams = len(DIAGRAM.findall(raw))
+    diagrams = diagram_count(raw)
     if diagrams < args.min_diagrams:
         soft.append(f"diagrams: {diagrams}, at least {args.min_diagrams} expected")
     return hard, soft
+
+
+def number_counts(text: str) -> Counter:
+    text = re.sub(r"(?m)^\s*\d+[.)]\s+", "", text)
+    return Counter(n.replace(" ", "") for n in NUMBER.findall(text) if not YEAR.fullmatch(n))
+
+
+def diagram_count(raw: str) -> int:
+    # Count diagram-bearing figures as units, then count standalone diagrams.
+    count = 0
+    def figure(match):
+        nonlocal count
+        if DIAGRAM.search(match.group(0).replace(match.group(1), "", 1)) or re.search(r"<img\b", match.group(0), re.I):
+            count += 1
+        return " "
+    remaining = re.sub(r"(<figure\b[^>]*>).*?</figure\s*>", figure, raw, flags=re.I | re.S)
+    return count + len(DIAGRAM.findall(remaining))
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("files", nargs="+")
     parser.add_argument("--terms-file")
+    parser.add_argument("--allow-term", action="append", default=[], help="allow an exact matched term or work-file name; repeatable")
+    parser.add_argument("--series", action="store_true", help="report numbers appearing in multiple files")
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--min-diagrams", type=int, default=0)
     parser.add_argument("--max-words", type=int, default=0)
@@ -135,8 +158,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     terms = load_terms(args.terms_file)
     failed = False
+    series_numbers = Counter()
     for name in args.files:
-        hard, soft = check(Path(name).read_text(encoding="utf-8", errors="replace"), args, terms)
+        raw = Path(name).read_text(encoding="utf-8", errors="replace")
+        series_numbers.update(number_counts(visible_text(raw, keep_code=False)).keys())
+        hard, soft = check(raw, args, terms)
         status = "FAIL" if hard or (args.strict and soft) else "PASS"
         failed |= status == "FAIL"
         print(f"{status} {name}")
@@ -144,6 +170,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  hard  {item}")
         for item in soft:
             print(f"  soft  {item}")
+    repeated_series = [(n, count) for n, count in series_numbers.items() if count > 1]
+    if args.series and repeated_series:
+        print("  soft  numbers across files: " + ", ".join(f"{n} x{count}" for n, count in repeated_series))
+        failed |= args.strict
     return 1 if failed else 0
 
 

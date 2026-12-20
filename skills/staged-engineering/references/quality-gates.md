@@ -14,7 +14,7 @@ Finding format (all three gates): Id · Gate · Severity · Where (file, section
 
 ## Reader-edition gate
 
-A fourth check runs on every stage before it closes, because well-written content can still read as machine-made: run `scripts/check_page.py` on the built page and the Markdown, run `scripts/check_spine.py` on the series so far, then answer the yes or no checks in [reader-edition](reader-edition.md) (RE-1 to RE-12) and in [spine](spine.md) (SP-1 to SP-6). The reviewer is an agent that sees only the page and never the working layer. Each stage also has its own yes or no checks at the end of its template. Stop and show numbers when findings do not drop for 2 rounds.
+A fourth check runs on every stage before it closes, because well-written content can still read as machine-made: run `scripts/check_page.py` on the reader page and reader Markdown if one exists, and `scripts/check_spine.py` on the working Markdown of the series so far. A cold reader seeing only the page answers [reader-edition](reader-edition.md) checks RE-1 to RE-12. A separate coherence reviewer receives the working Markdown, spine file and consecutive stages and answers [spine](spine.md) checks SP-1 to SP-6. Each stage also has its own yes or no checks at the end of its template. Stop and show numbers when findings do not drop for 2 rounds.
 
 ## Criteria per stage
 

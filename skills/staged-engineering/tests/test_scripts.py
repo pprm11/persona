@@ -83,8 +83,56 @@ class CheckPageTests(unittest.TestCase):
             self.assertIn("size", out)
             self.assertIn("diagrams: 1", out)
 
+    def test_diagram_units_and_empty_figures(self):
+        self.assertEqual(1, check_page.diagram_count('<figure><svg></svg></figure>'))
+        self.assertEqual(0, check_page.diagram_count('<figure></figure><figure></figure>'))
+        self.assertEqual(2, check_page.diagram_count('<svg></svg><figure><svg></svg></figure>'))
+
+    def test_process_phrases_allow_terms_links_and_split_tags(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = self.write(d, 'p.html', '<p>A blind judge sits in a seat beside a sorter and finalist.</p>')
+            self.assertEqual(0, run(check_page.main, [page])[0])
+            for body in ['written blind', '3 seats proposed', 'the judges', 'coun<strong>cil</strong>', 'Opus']:
+                page = self.write(d, 'p.html', body)
+                self.assertEqual(1, run(check_page.main, [page])[0], body)
+            page = self.write(d, 'p.html', '<a href="docs/README.md">guide</a> Opus')
+            self.assertEqual(1, run(check_page.main, [page])[0])
+            self.assertEqual(0, run(check_page.main, [page, '--allow-term', 'docs/README.md', '--allow-term', 'Opus'])[0])
+            page = self.write(d, 'p.md', '[guide](docs/README.md)')
+            self.assertEqual(1, run(check_page.main, [page])[0])
+            page = self.write(d, 'p.md', '[guide](https://example.org/README.md)')
+            self.assertEqual(0, run(check_page.main, [page])[0])
+
+    def test_integers_series_years_and_list_indexes(self):
+        with tempfile.TemporaryDirectory() as d:
+            one = self.write(d, 'one.md', '10. item\n11. item\n2024 2024\n42 and 42')
+            two = self.write(d, 'two.md', '42 and 2024')
+            code, out = run(check_page.main, [one, two, '--series', '--strict'])
+            self.assertEqual(1, code)
+            self.assertIn('42 x2', out)
+            self.assertIn('numbers across files: 42 x2', out)
+            self.assertNotIn('2024 x2', out)
+            self.assertNotIn('10 x', out)
+            self.assertEqual(0, run(check_page.main, [two, '--series', '--strict'])[0])
+
 
 class CheckSpineTests(unittest.TestCase):
+    def test_comments_and_empty_out_of_scope_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            spine = Path(d) / 'spine.txt'
+            stage = Path(d) / 'stage.md'
+            spine.write_text('G1 goal\n', encoding='utf-8')
+            for body in ['<!-- G1 -->', 'n/a: G1:  \n', '<!-- n/a: G1: hidden -->']:
+                stage.write_text(body, encoding='utf-8')
+                code, out = run(check_spine.main, ['--spine', str(spine), str(stage)])
+                self.assertEqual(1, code, out)
+                self.assertIn('missing', out)
+            stage.write_text('n/a: G1: not applicable here\n', encoding='utf-8')
+            code, out = run(check_spine.main, ['--spine', str(spine), str(stage)])
+            self.assertEqual(0, code, out)
+            self.assertIn('out of scope: G1: not applicable here', out)
+            stage.write_text('G1 is covered.\n', encoding='utf-8')
+            self.assertEqual(0, run(check_spine.main, ['--spine', str(spine), str(stage)])[0])
     def test_missing_out_of_scope_and_orphan(self):
         with tempfile.TemporaryDirectory() as d:
             spine = Path(d) / "spine.txt"

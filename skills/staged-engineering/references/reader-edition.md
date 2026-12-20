@@ -1,6 +1,6 @@
 # The reader edition: result, not process
 
-A series has two layers. The **working layer** (traces, decisions file, return log, review records, evidence, briefs) records how the work was done. The **reader edition** (each stage document and its page) describes the final result in depth. Nothing moves from the first layer to the second by default. These rules came from reader rejections of a series whose content was sound but read as machine-written. Apply them to every stage, and run the checks at the end of this file before a stage closes.
+A series has two layers. The **working layer** (traces, decisions file, return log, review records, evidence, briefs) records how the work was done. The **reader edition** (each stage document and its page) describes the final result in depth. Nothing moves from the first layer to the second by default. Apply them to every stage, and run the checks at the end of this file before a stage closes.
 
 ## What the reader edition contains
 
@@ -43,7 +43,7 @@ python -I scripts/check_page.py <page.html> <stage.md> --min-diagrams <n from th
        --max-words <budget> [--terms-file <language or house terms>.json] [--strict]
 ```
 
-Hard findings (work files, local paths, process words, model names, revision history, first-person process) block the stage. Soft findings (internal codes as labels, repeated numbers, size, diagram count) are reviewed one by one, and `--strict` turns them into blockers at the final read. A `--terms-file` adds the process and history words of the delivery language and the invented terms found in earlier reviews.
+Hard findings (work files, local paths, process words, model names, revision history, first-person process) block the stage. Soft findings (internal codes as labels, repeated numbers, size, diagram count) are reviewed one by one, and `--strict` turns them into blockers at the final read. A `--terms-file` adds the process and history words of the delivery language and the invented terms found in earlier reviews. Use repeatable `--allow-term` for an exact legitimate matched term or work-file name (for example a system model name or a published README.md at a pinned commit). Use `--series` with multiple files to report numbers appearing across pages; `--strict` makes those findings blockers.
 
 Reviewer checks, yes or no, answered from the page alone:
 

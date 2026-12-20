@@ -23,7 +23,7 @@ When the split is contested, produce it by independent proposals and review, and
 | 6 HLD | The algorithm, data, test and production signal that prove it; the coverage table lists every item |
 | Plan | The pieces that move it, in order, and how much of the gap each closes |
 
-Each stage carries a table "per objective" in its working Markdown (spine item, what this stage does, where) and shows its reader the same content by name. An item outside a stage's scope gets an explicit line, `n/a: <ID>: <reason>`, never silence.
+Each stage has working Markdown with IDs and traces, and a reader edition with names rather than IDs. Run `check_spine.py` on working Markdown; run `check_page.py` on the reader page and reader Markdown if one exists. Each stage carries a table "per objective" in its working Markdown (spine item, what this stage does, where) and shows its reader the same content by name. An item outside a stage's scope gets an explicit line, `n/a: <ID>: <reason>`, never silence.
 
 ## Narrative coherence
 
@@ -46,4 +46,4 @@ The lexical part of SP-1 and SP-2 runs as:
 python -I scripts/check_spine.py --spine spine.txt --orphan-prefix G --orphan-prefix BR <stage files in order>
 ```
 
-The semantic part (SP-3 to SP-6) is a reviewer reading consecutive stages side by side, with the list of items each earlier stage produced. Run it for each pair of consecutive stages, and once for the whole series at the end.
+A separate coherence reviewer answers SP-1 to SP-6 using the working Markdown, spine file and consecutive stages side by side, with the list of items each earlier stage produced. A page-only cold reader answers RE checks instead. Run it for each pair of consecutive stages, and once for the whole series at the end.

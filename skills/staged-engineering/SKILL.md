@@ -34,7 +34,7 @@ This skill owns the genre: which documents the series has and what each must con
 | 5 | HLA | Containers, runtime views, deployment, observability, 1-3-1 cost and ADRs | `references/5-hla.md` |
 | 6 | HLD | Routes, data items, algorithms, sequences, failure modes, rollout, tests, technology and POCs | `references/6-hld.md` |
 
-The series README (working layer) holds the index, the decisions, the open questions with owners, the accepted limits (L#) and the revision history. The reader edition has none of the history.
+Each stage has working Markdown with IDs and traces, and a reader edition with names instead of IDs. The series README (working layer) holds the index, the decisions, the open questions with owners, the accepted limits (L#) and the revision history. The reader edition has none of the history.
 
 ## Three gates: well written, correct, optimized
 
@@ -50,7 +50,7 @@ Apply the gates directly if `artifact-routing` is unavailable; the stage-specifi
 
 ## Rules that apply in every stage
 
-They are in `references/cross-cutting.md`. The ones that broke most often in the original series:
+They are in `references/cross-cutting.md`. Apply these rules:
 
 1. **Set the delivery language once for the series.** Use the language the user names. If none is named, use the language of the request and say so once. Pass it to every stage and reviewer, and write natively in it. It applies to full documents, appendices, diagrams, controls and downloads presented as the reader edition. Preserve executable identifiers and attributed originals. See the language gate in `references/cross-cutting.md`.
 2. **Team decisions do not change.** They live in a decisions file (`decisions-rN.md`, one line per decision, with date and effect on the series). A conflict becomes a Q# with an owner. If the user decides something in the conversation, write it to the file at once: an agent that reads the old file will undo the decision.
@@ -82,9 +82,9 @@ They are in `references/cross-cutting.md`. The ones that broke most often in the
    - every POC has a negative control that fails without the protection under test;
    - the cost covers the topology of the Deployment section, line by line;
    - no cited command prints a secret value.
-7. **Run the reader-edition and spine checks**: `scripts/check_page.py` on the page and the Markdown, `scripts/check_spine.py` on the series so far, then the yes or no checks at the end of the stage template.
+7. **Run the reader-edition and spine checks**: `scripts/check_page.py` on the reader page and reader Markdown if one exists; `scripts/check_spine.py` on the working Markdown of the series so far, then the yes or no checks at the end of the stage template.
 8. **Verify** with the `artifact-routing` checks (`preserve.py` if the text was rewritten, `permalinks.py --check`, `privacy_scan.py`, and the page build with no broken anchor and no ID without a definition). The build runs locally even when publishing is not allowed.
-9. **Publish** (only when the user authorizes publication): one page with the stages in order, built by `artifact-routing` (`reader-page.md`). The series supplies the order, the stage cards and the ID prefixes.
+9. **Publish** (only when the user authorizes publication): one page per stage, with the problem domain on its own page, plus an index page linking all stages. Build with `artifact-routing` (`reader-page.md`).
 
 ## Loop between stages
 
@@ -96,7 +96,7 @@ Did stage 1 or a team decision change? Re-derive in sequence, one stage at a tim
 
 ## Subagents and budget
 
-Use a cheap model for mechanical checks, a mid-tier model to read and write one stage, and the top-tier model only for the final judgment of the series. Readability rewrites run in parallel, one agent per document. The cascade runs in sequence. State at the start how many agents, which model and the ceiling (or "no subagents" when working alone). Without subagents, the cold reader and the final read become L# in the README, with what the author checked instead. A later stage that finds an error in an earlier one fixes the earlier one, records it in "What changed" of both, and re-derives what came after (a short cascade). Give each agent one self-contained brief in a file, with the input and output files and the check command it runs before finishing.
+Use a cheap model for mechanical checks, a mid-tier model to read and write one stage, and the top-tier model only for the final judgment of the series. Readability rewrites run in parallel, one agent per document. The cascade runs in sequence. State at the start how many agents, which model and the ceiling (or "no subagents" when working alone). Without subagents, the cold reader and the final read become L# in the README, with what the author checked instead. A later stage that finds an error in an earlier one fixes the earlier one, records it in the working-layer `changes-<stage>.md` files for both stages, and re-derives what came after (a short cascade). Give each agent one self-contained brief in a file, with the input and output files and the check command it runs before finishing.
 
 ## Known pitfalls
 
