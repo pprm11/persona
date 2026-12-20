@@ -17,7 +17,7 @@ Infer the requested stage from the user's goal, even when no skill or stage numb
 
 For one stage, read the available upstream evidence needed to support it. Missing predecessor documents become explicit assumptions or open questions, with provisional trace entries. Do not generate the missing stages or invent approved decisions. Keep the requested medium, including an inline answer. Adapt series navigation and revision files to the deliverable, omitting links to documents that do not exist. Preserve stable IDs and source-to-output traceability in the answer or its companion trace.
 
-For a full series, follow all six stages in order. For a revision, identify downstream impacts and use the cascade within the authorized scope. If only one stage is authorized, record affected downstream items as stale or pending and stop there.
+For a full series, cover all six stages. Choose the work order, the returns and the stop rule with [the loop guide](references/loop.md): a change to a running system starts from the as-is. For a revision, identify downstream impacts and use the cascade within the authorized scope. If only one stage is authorized, record affected downstream items as stale or pending and stop there.
 
 Stage 1 describes the problem, actors, vocabulary, business rules, requirements and acceptance checks without choosing a solution. Stage 4 designs contexts, aggregates and invariants without choosing technology. Requests to implement typed domain models, ports, adapters or dependency rules in code belong to domain-modeling and architecture skills. Stage 3 compares ways to reach the scoped outcome for a design decision. Market selection, sizing, pricing or go-to-market strategy without a design decision belongs to business research. When both are requested, keep the business and engineering outputs distinct.
 
@@ -66,7 +66,7 @@ They are in `references/cross-cutting.md`. The ones that broke most often in the
 
 ## Flow to create a stage
 
-1. **Read the source for the selected scope**: in a series, the previous stages, the decisions file and the code at the cited commit. For an individual stage, use the available relevant evidence and mark missing inputs as described above. For the as-is, read only from the systems (no deploy, no new resource, no config change, no secret printed).
+1. **Read the source for the selected scope**: look first for an existing series on the same system and extend it as a new revision. In a series, the previous stages, the decisions file and the code at the cited commit. For an individual stage, use the available relevant evidence and mark missing inputs as described above. For the as-is, read only from the systems (no deploy, no new resource, no config change, no secret printed).
 2. **Build the trace** (`trace-<stage>.md`): each source item the stage must answer, the element that answers it, and a status: covered, stale, missing, contradicts or orphan. A stage without a trace is not ready.
 3. **Write from the stage template** in `references/`. When other people decide, give neutral pros and cons. When the user asks for a decision, give a 1-3-1 with a recommendation and the reason.
 4. **Questions for owners**: list the Q# that only one person can answer, with the owner and what changes with each answer. When the answer arrives, write it to the decisions file and apply it as "Team decision, date".
@@ -79,6 +79,10 @@ They are in `references/cross-cutting.md`. The ones that broke most often in the
    - no cited command prints a secret value.
 7. **Verify** with the `artifact-routing` checks (`preserve.py` if the text was rewritten, `permalinks.py --check`, `privacy_scan.py`, and the page build with no broken anchor and no ID without a definition). The build runs locally even when publishing is not allowed.
 8. **Publish** (only when the user authorizes publication): one page with the stages in order, built by `artifact-routing` (`reader-page.md`). The series supplies the order, the stage cards and the ID prefixes.
+
+## Loop between stages
+
+A later stage can prove an earlier one wrong. Find the stage where the failed premise was made, return there, and redo only what depends on it. Record each return, define the triggers that reopen a closed stage, and stop when the loop does not converge. Open answers become assumptions, not pauses. Work order, returns, triggers, sessions and stop rule: [references/loop.md](references/loop.md).
 
 ## When the source changes: cascade
 
