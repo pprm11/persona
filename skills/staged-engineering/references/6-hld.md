@@ -46,18 +46,22 @@ The HLD is not an implementation manual: it shows the trade-offs, not only the s
 
 | # | Check |
 |---|---|
-| HD-1 | The header has a state, owner and approvers |
-| HD-2 | Goals, non-goals and the link to the HLA items covered exist |
-| HD-3 | At least two real design alternatives are present, including doing nothing |
-| HD-4 | Each main flow has a sequence diagram with the error and timeout branches |
-| HD-5 | The main entity has a state diagram with conditions and final states |
-| HD-6 | The data model shows who writes each entity, the invariants and the retention |
-| HD-7 | Each interface has a full example of input, output and error, with the caller's action |
-| HD-8 | Each algorithm has pseudocode with its conditions written |
-| HD-9 | Each failure mode has detection, chosen behavior and recovery |
-| HD-10 | A metric or event shows it works in production, with a limit and an alarm |
-| HD-11 | A rollout and rollback plan exists, with versions running together and state in flight |
-| HD-12 | The coverage table links every requirement, acceptance check and invariant to a part of the HLD and a test |
+| HD-1 | Does the header state the status, owner and approvers, with goals, non-goals and links to the HLA and covered IDs? |
+| HD-2 | Does each module identify the decision it hides, its layer and dependency direction? |
+| HD-3 | Does each interface have preconditions, postconditions, errors with stable identities, caller actions and a complete example? |
+| HD-4 | Does each schema or contract change state its compatibility and work with the previous version running alongside it? |
+| HD-5 | Is each HLA invariant expressed as a database constraint or write condition, with a test? |
+| HD-6 | Does the main entity have a state diagram with conditions, final states, irreversible transitions and behavior when nobody responds? |
+| HD-7 | Does each decision have pseudocode or a table with hit policy, explicit precedence and a default rule? |
+| HD-8 | Are lock order, behavior with two instances and the idempotency key for each effect specified where applicable? |
+| HD-9 | Does each remote call have a timeout, error classification and a single retrying layer? |
+| HD-10 | Does each main flow have a sequence with error and timeout branches? |
+| HD-11 | Does each component have failure modes with detection, action and owner? |
+| HD-12 | Does each alarm have a threshold, named owner and runbook? |
+| HD-13 | Are there property-based or state-based tests for decisions and the state machine, and a contract test at each boundary with another team? |
+| HD-14 | Does the coverage table link every requirement, acceptance criterion and invariant to an HLD section and a test? |
+| HD-15 | Does the rollout cover enabling, disabling, the metric that triggers rollback and versions running together? |
+| HD-16 | Are there at least two real alternatives, including doing nothing, with reasons for rejection and drawbacks? |
 
 ## Done when
 

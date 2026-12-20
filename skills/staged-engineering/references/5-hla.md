@@ -43,17 +43,30 @@ Compare language, runtime, framework, libraries, IaC and test tools by stated cr
 
 ## Views beyond C4
 
-C4 shows what exists and how it connects. It does not show who decides, what is enforced where, what is trusted, or what fails together. Add the views that answer those questions for this system, each as a drawn diagram with a title, legend and labeled arrows:
+C4 is a starting point. Select views by stakeholder concern and quality objective; record why a view does not apply. Each view identifies the concerns it answers. Use diagrams or tables suited to the concern; diagrams have titles, legends and labeled arrows, and do not mix levels.
 
-- **Control plane and data plane**: which components decide and configure, which carry the work, and which flows cross between them.
-- **Decision and enforcement points**: where each rule is evaluated and where its outcome is enforced; a decision with several enforcement points, or an enforcement without a decision, is a finding.
-- **Trust boundaries and data flow**: where data of each sensitivity moves, where identity is checked, where a boundary is crossed.
-- **Failure domains and degradation**: what fails together, what the system does when each dependency is down (fail open, fail closed or fallback), and the ceiling of each timeout along the chain.
-- **Dependency direction**: layers or ports and adapters, with the rule that points inward and the test that enforces it.
-- **Deployment per environment** and, when the system moves state, **consistency and ownership of data**: who writes each piece of state and in which transaction.
-- **Evolution**: how the structure changes (extension points, versioned contracts, migration path).
+| View | Question it answers | When required |
+|---|---|---|
+| Context | What is in scope and which neighbors act on the same object? | Always |
+| Containers and blocks | What runs, who is responsible and how do parts connect? | Always |
+| Data, control and management planes | How does configuration reach the work, and what survives control-plane failure? | When those responsibilities exist |
+| Decision and enforcement | Who decides, supplies facts, administers policy and enforces outcomes? | When decisions govern actions |
+| Runtime sequences | How do parts collaborate through failure and recovery? | Always |
+| Concurrency and state | What runs concurrently and what serializes each decision? | When concurrency or state matters |
+| Data and ownership | Who writes, reads and retains each datum, and what is authoritative? | When data is owned or exchanged |
+| Effects and delivery | What delivery guarantee applies and where are duplicates handled? | When external effects occur |
+| Deployment | Where do blocks run and on which infrastructure? | Per relevant environment |
+| Failure and recovery | What fails together, who detects and acts, and how does service recover? | When dependencies or failure domains matter |
+| Observability and audit | How are service objectives measured and decisions reconstructed? | When operating or auditing the system |
+| Security and privacy | What crosses trust boundaries and how is sensitive data protected? | When trust boundaries or sensitive data exist |
+| Operation and evolution | How is the system changed, migrated and rolled back? | When deployment or evolution is in scope |
+| Cost | What drives cost and changes the choice? | When cost affects the decision |
+| Quality scenarios and tactics | How are measurable objectives achieved and verified? | Always |
+| Decisions | Which alternatives and trade-offs explain the structure? | For consequential decisions |
+| Risks, sensitivity and trade-offs | What can undermine objectives and who mitigates it? | When risks or debt exist |
+| Correspondence between views | How do elements and scenarios connect across views? | When multiple views describe the system |
 
-Pick the ones that matter to the quality objectives. A view that nothing in the quality objectives asks for is cut. Each view says which objective or concern it answers.
+Show dependency direction and its enforcement when layers or ports and adapters matter; identify failure behavior and timeout budgets where dependencies cross boundaries. Link each objective to a strategy, verification and stage 1 sub-objective. Give each risk and debt an owner and mitigation.
 
 ## Rules of the reader edition
 
@@ -63,21 +76,22 @@ The HLA shows the chosen structure and the ADRs. No SQL, no function signatures,
 
 | # | Check |
 |---|---|
-| HA-1 | 3 to 5 quality objectives, each a six-part scenario with a measure and a number |
-| HA-2 | Each objective links to a strategy row, to a verification and to a sub-objective of stage 1 |
-| HA-3 | A stakeholder table lists concerns, and each view says which it answers |
-| HA-4 | The context diagram shows only the system, people and directly connected systems, without technology |
-| HA-5 | Every diagram has a title, a legend and labeled arrows |
-| HA-6 | Each container has a technology; each arrow has an intent and a protocol |
-| HA-7 | No diagram mixes levels; each block has a one-sentence responsibility |
-| HA-8 | At least two runtime views exist, and one is a failure |
-| HA-9 | A deployment view exists per environment |
-| HA-10 | Decision and enforcement points are shown, and each rule has one decision point |
-| HA-11 | Control plane and data plane are separated when the system has both |
-| HA-12 | Trust boundaries and failure domains are drawn, with the behavior on each dependency failure |
-| HA-13 | Each expensive or risky decision has an ADR with status, two real options, the reason for rejection, negative consequences and a confirmation |
-| HA-14 | Each risk and each debt has a mitigation and an owner |
-| HA-15 | The HLA has no SQL, function signature, lock order or pseudocode |
+| HA-1 | Are there 3 to 5 quality objectives in a utility tree, each leaf with a six-part scenario, numeric measure, named tactic and fitness function? |
+| HA-2 | Does a stakeholder table list concerns, and does each view identify the concerns it answers? |
+| HA-3 | Does the context show every neighbor acting on the same object, without technology? |
+| HA-4 | Does each container have technology and responsibility, each arrow intent and protocol, and each diagram a title and legend? |
+| HA-5 | Where applicable, are data, control and management planes defined, every part assigned, and configuration delivery and version shown? |
+| HA-6 | Where applicable, does the view describe data-plane behavior on control-plane failure, with no recovery path depending on the control plane? |
+| HA-7 | Is there one decision point or a reason for more; is each enforcement point listed with its decision request, obligations and fail-open or fail-closed behavior; are bypasses marked? |
+| HA-8 | Are there 2 to 4 sequences, including failure and recovery? |
+| HA-9 | Where applicable, does the concurrency view identify processes, instance counts and the resource serializing each decision? |
+| HA-10 | Does each datum have one named writer, a source of truth, retention and a contract for cross-owner reads? |
+| HA-11 | Does each external effect state its delivery guarantee, deduplication location and behavior on a mid-process crash? |
+| HA-12 | Is there a deployment view per environment? |
+| HA-13 | Does each failure mode have a blast radius, detection, an owner who acts and recovery, and is each dependency marked strong or weak? |
+| HA-14 | Does each journey have an SLI and SLO, each decision a record of input, policy version and outcome, and the audit trail retention with a legal basis? |
+| HA-15 | Does each consequential decision have an ADR with status, at least two real options, reasons for rejection, negative consequences and confirmation? |
+| HA-16 | Is the HLA free of SQL, function signatures, lock order and pseudocode? |
 
 ## Done when
 
