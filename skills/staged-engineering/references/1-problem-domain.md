@@ -1,8 +1,8 @@
 # Stage 1: problem domain (RFC)
 
-Reader: whoever decides whether the problem and the requirements are right (platform team, business owner). This stage is the source of all the others. Preserve user-imposed business, ownership and delivery constraints, including an already chosen product or framework. Distinguish those binding choices from implementation technology still open for later stages.
+The problem domain is a page of its own. Reader: whoever decides whether the problem and the requirements are right (platform team, business owner). It never carries solution content: no model, prompt, table or benchmark of a candidate solution. Evaluation of a solution belongs to stages 3 to 5. This stage is the source of all the others. Preserve user-imposed business, ownership and delivery constraints, including an already chosen product or framework. Distinguish those binding choices from implementation technology still open for later stages.
 
-## Skeleton (English by default; translate only for an explicitly requested edition, keeping this order)
+## Skeleton (use the delivery language set for the series, keeping this order)
 
 ```
 # RFC: <topic>, problem domain
@@ -10,25 +10,29 @@ Status · Date · Author · Decision owners
 Series: 1 problem domain (this document) · 2 [as-is](...) · 3 [market study](...) · 4 [solution domain](...) · 5 [HLA](...) · 6 [HLD](...) · [README](...)
 
 ## In one minute            answer + ask + the 3 rules that matter + what is still open (with owner)
-## What changed in revision N
 ## Conventions              BCP 14 keywords (MUST/SHOULD/MAY), EARS (WHEN, WHILE, IF ... THEN), ID kinds
 ## Motivation               the unresolved need, who feels it, consequence of doing nothing
 ## Stakeholders and outcomes   buyer, user, beneficiary, operator and provider where distinct; needs, incentives and conflicts. Mark each need and conflict as evidenced, inferred or owner-decided; cite the source or say how to verify it
-## Goals and non-goals      G#, N#
+## Goal, sub-objectives and non-goals   G#, N#; goal as an outcome; a MECE split with an indicator (formula, baseline, target, "reached" rule) per sub-objective; proof with real cases (see spine.md)
 ## Assumptions              A#: working answers, each with what would change if wrong
 ## Context
 ### Current state           short; the detail lives in the as-is stage
-### Decisions of <date> that shape the problem   "Team decision, DD/MM/YYYY", no quotes, no names
+### Decisions that shape the problem
+State each rule or fact only. Record the owner, date and effect in `decisions-rN.md` in the working layer. Keep a dated "as of" only next to a measured number or a time-limited fact.
 ### <Flow around one unit of work>               e.g. traffic around one Conversation
+## Domain vision          up to five sentences, no technical term
 ## Problem domain
-### Subdomains              core / supporting / generic
-### Glossary                terms used by the relevant domain, one term per concept
-### Event classes           MECE: every event belongs to exactly one class
-### Business rules          BR#: rule, then reason with its number and source
+### Domain story / event timeline   DIAGRAM: actors, work objects and business verbs, numbered; past-tense events, policies ("whenever X, then Y"), hot spots. No system, database or model
+### Subdomains            core / supporting / generic, each with a one-line reason; DIAGRAM: subdomain map or core domain chart
+### Glossary              one term per concept, with "is" and "is not", and the words with two meanings. Use the team's own words
+### Event classes         MECE: every event belongs to exactly one class
+### Business rules        BR#: rule anatomy (rule-anatomy.md): statement, source, type, precedence, owner, sub-objective served, at least one example and one near miss
+### Invariants            what must never happen, apart from the rules, each with a source
 ## Requirements             R#, in EARS, each tracing to a BR# or G#
 ### Quality scenarios       QS#: source, stimulus, environment, response, measure (with source for the number)
 ## Profiles                 contract + profiles for the scoped segments, with AC# per profile; a first profile only when the owner selected it
 ## Cross-cutting concerns   privacy, compliance, observability, retention
+## Indicators             each with formula, numerator, denominator, exclusions, window, sample size, source and today's value per day over the recent window
 ## Open questions           Q#: question, owner, what changes with each answer
 ## Next steps               next stage first, by dependency, no dates
 ```
@@ -45,6 +49,28 @@ Series: 1 problem domain (this document) · 2 [as-is](...) · 3 [market study](.
 ## Method basis
 
 The stakeholder-to-goal chain and outcome measures adapt [NASA's Stakeholder Expectations Definition](https://www.nasa.gov/reference/4-1-stakeholder-expectations-definition/). The distinction between researched needs and assumptions, including the needs of service operators, follows [GOV.UK's learning about users](https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs). The job-and-circumstances lens follows the [Christensen Institute's Jobs to Be Done](https://www.christenseninstitute.org/theory/jobs-to-be-done/). Use these as methods, not evidence that a particular customer's need is proven.
+
+## Diagrams required
+
+Domain story or event timeline (no systems); subdomain map with the reason for each class; one example map per rule that still has questions (rule, examples, open questions). Each diagram has a title, a legend and labeled arrows. A table that lists events is not a timeline.
+
+## Reviewer checks (yes or no)
+
+| # | Check |
+|---|---|
+| DP-1 | The domain vision fits in five sentences with no technical term |
+| DP-2 | Each actor appears once, with need, measure of success and named conflicts |
+| DP-3 | A domain story or event timeline exists, with past-tense events and business verbs |
+| DP-4 | Each subdomain has a class and a one-line reason |
+| DP-5 | The glossary defines each term once with "is" and "is not" and flags words with two meanings |
+| DP-6 | Each rule has an ID, statement, owner source, an example and a near miss |
+| DP-7 | Invariants are a separate section, each with a source |
+| DP-8 | Policies are separate from the commands that trigger them |
+| DP-9 | Each outcome has a baseline with source, a target and a measurement method |
+| DP-10 | Each requirement points to a rule or a goal |
+| DP-11 | The text may name binding choices already made by the user, including a chosen product or framework and constraints; it introduces no solution choices and carries no solution benchmark results |
+| DP-12 | The sub-objectives are MECE, each has an indicator, and the split is proved with real cases |
+| DP-13 | Every open question has an owner and the effect of each answer |
 
 ## Done when
 
