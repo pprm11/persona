@@ -5,7 +5,7 @@ A series has two layers. The **working layer** (traces, decisions file, return l
 ## What the reader edition contains
 
 - **The final state, in depth.** Rules, model, structure, behavior, data, failure handling, examples. More detail on the result is welcome; detail on the path to it is not.
-- **One reader and one question per document.** Name the reader in the opening. Content that this reader does not decide or act on goes to another document. Do not name the person who requested the work, or cite them as a source, unless they own a decision in the text.
+- **One reader and one question per document.** Name the reader in the opening. Content that this reader does not decide or act on goes to another document. Names appear only as owners of open questions or components, or as sources of rules they have authority over, with an openable link.
 - **An opening that says what the document decides**, its state (draft, in review, approved) and who approves. It does not retell the other stages.
 - **An end that asks for a decision**: what the reader approves or answers, with the owner. A list of nine open rows is not an end.
 - **Each number once, in the stage that owns it**, next to its source. Other stages link to it. A number repeated across stages drifts.
@@ -21,6 +21,7 @@ A series has two layers. The **working layer** (traces, decisions file, return l
 | Pattern | Examples | Where it goes instead |
 |---|---|---|
 | Process narrative | votes, councils, judges, seats, sorters, rounds, "written blind", "the reviewers broke this", "first we thought" | The review records of the working layer |
+| Attribution of goals and decisions to people | "the owner's two goals", "X decided", "at the request of X", "approved by X" | State goals and decisions as design facts; date decisions. Name a person only as owner of an open question or component, or as the source of a rule they have authority over, with an openable link |
 | Tools and models | model names, number of agents, spend, "checked by", "Checked and passes" | A separate method note for the requester, if they ask for one |
 | Candidates that lost the process | finalists, discarded runs, "alternatives that lost" tables, "strongest objections that survived" | Nowhere. Engineering alternatives stay where the template asks for them (market study, ADR "options considered", HLD "alternatives of the design"), written as what was compared and why it loses in the design's own terms |
 | Revision history | "What changed in revision N", "Revision 4", "earlier versions said", "removed in revision N", stage cards with the revision | Version control, the return log, and a short note in the chat when a revision is delivered. An ADR keeps its status history because that is its content |
@@ -43,7 +44,7 @@ python -I scripts/check_page.py <page.html> <stage.md> --min-diagrams <n from th
        --max-words <budget> [--terms-file <language or house terms>.json] [--strict]
 ```
 
-Hard findings (work files, local paths, process words, model names, revision history, first-person process) block the stage. Soft findings (internal codes as labels, repeated numbers, size, diagram count) are reviewed one by one, and `--strict` turns them into blockers at the final read. A `--terms-file` adds the process and history words of the delivery language and the invented terms found in earlier reviews. Use repeatable `--allow-term` for an exact legitimate matched term or work-file name (for example a system model name or a published README.md at a pinned commit). Use `--series` with multiple files to report numbers appearing across pages; `--strict` makes those findings blockers.
+Hard findings (work files, local paths, process words, model names, revision history, first-person process, attribution) block the stage. Soft findings (internal codes as labels, repeated numbers, size, diagram count) are reviewed one by one, and `--strict` turns them into blockers at the final read. A `--terms-file` adds process, history and attribution patterns of the delivery language and the invented terms found in earlier reviews. Use repeatable `--allow-term` for an exact legitimate matched term or work-file name (for example a system model name or a published README.md at a pinned commit). Use `--series` with multiple files to report numbers appearing across pages; `--strict` makes those findings blockers.
 
 Reviewer checks, yes or no, answered from the page alone:
 
@@ -61,3 +62,4 @@ Reviewer checks, yes or no, answered from the page alone:
 | RE-10 | Items are labeled by name; no ID is the only label |
 | RE-11 | The whole page is in the delivery language, written natively |
 | RE-12 | Every section serves the named reader; nothing is there only because it was produced |
+| RE-13 | Goals and decisions are not attributed to people; decisions are dated design facts, and names appear only for an open question or component owner, or a rule's authoritative source with an openable link |

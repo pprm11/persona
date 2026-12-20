@@ -2,7 +2,7 @@
 """Lexical checks on a reader page (built HTML or Markdown) of a staged-engineering series.
 
 Hard findings (exit 1): work-file names, local paths, process narrative, revision history,
-first-person process. Soft findings (exit 1 only with --strict): internal codes used as labels,
+first-person process, attribution of goals or decisions. Soft findings (exit 1 only with --strict): internal codes used as labels,
 numbers repeated across the page, size above --max-words, fewer diagrams than --min-diagrams.
 
 These checks are lexical. They catch the patterns that are easy to see in text; a reviewer still
@@ -10,11 +10,11 @@ reads the page for the semantic rules in references/reader-edition.md.
 
 Usage:
   python -I check_page.py page.html [more files] [--terms-file terms.json] [--strict]
-         [--min-diagrams N] [--max-words N] [--allow-code CODE ...] [--number-repeats N]
+         [--min-diagrams N] [--max-words N] [--allow-term TERM] [--allow-code CODE ...] [--number-repeats N]
 
 terms.json (optional) extends the built-in lists, for another language or house words:
   {"process": ["rodada", "votado"], "history": ["o que mudou"], "first_person": ["eu rodei"],
-   "invented": ["the draw"]}
+   "invented": ["the draw"], "attribution": ["re:decidiu por [A-Z][a-z]+"]}
 """
 from __future__ import annotations
 
@@ -49,6 +49,15 @@ HISTORY = [
 FIRST_PERSON = [
     r"\bI (?:ran|checked|read|tested|measured|found|reviewed|wrote|asked)\b",
     r"\bwe (?:voted|ran|reviewed|first thought|tried)\b", r"\bour reading\b", r"\bfirst we\b",
+]
+# Names retain case sensitivity even though lexical searches are case-insensitive.
+PERSON = r"(?:(?-i:[A-Z][a-z]+)|the (?:owner|user|team lead))"
+ATTRIBUTION = [
+    rf"\b(?:decided|approved|accepted|requested|asked|chosen|set)\s+by\s+{PERSON}\b",
+    r"\bat the request of\b",
+    rf"\b(?:per|on)\s+{PERSON}['’]s\s+request\b",
+    rf"\b{PERSON}['’]s\s+(?:two\s+)?(?:goals?|decision|choice|rule)\b",
+    rf"\bas\s+{PERSON}\s+asked\b",
 ]
 CODE_LABEL = re.compile(r"(?<![\w#/.-])(?:[A-Z]{1,4}-?\d{1,3}(?:\.\d{1,2})?)(?![\w.-])")
 NUMBER = re.compile(r"(?<![\w.,])(\d+(?:[.,]\d+)?\s?%|\d{1,3}(?:[.,]\d{3})+|\d{2,})(?![\w])")
@@ -103,6 +112,7 @@ def check(raw: str, args: argparse.Namespace, terms: dict[str, list[str]]) -> tu
         ("process", PROCESS, "process narrative"),
         ("history", HISTORY, "revision history"),
         ("first_person", FIRST_PERSON, "first-person process"),
+        ("attribution", ATTRIBUTION, "attribution"),
         ("invented", [], "invented terms"),
     ):
         hits = [h for h in find(base + terms.get(kind, []), prose) if h.casefold() not in allowed]

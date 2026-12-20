@@ -74,6 +74,37 @@ class CheckPageTests(unittest.TestCase):
             self.assertIn("rodada", out)
             self.assertIn("the draw", out)
 
+    def test_attribution_patterns_and_exceptions(self):
+        failures = ["The owner's two goals", "Accepted by Maria", "At the request of Maria",
+                    "decided by the team lead", "per Maria's request", "on Maria's request",
+                    "Maria's decision", "as Maria asked", "set by Pedro"]
+        passes = ["Owner of this question: Maria", "Source: rule set by the regulator, <https://example.org/rule>",
+                  "Approved design, 12 Mar", "the system's goals"]
+        with tempfile.TemporaryDirectory() as d:
+            for body in failures:
+                with self.subTest(body=body):
+                    page = self.write(d, "p.html", body)
+                    code, out = run(check_page.main, [page])
+                    self.assertEqual(1, code, out)
+                    self.assertIn("hard  attribution", out)
+            for body in passes:
+                with self.subTest(body=body):
+                    page = self.write(d, "p.html", body)
+                    self.assertEqual(0, run(check_page.main, [page])[0], body)
+            page = self.write(d, "p.html", "Accepted by Maria")
+            self.assertEqual(0, run(check_page.main, [page, "--allow-term", "Accepted by Maria"])[0])
+
+    def test_attribution_terms_file_regex(self):
+        with tempfile.TemporaryDirectory() as d:
+            terms = self.write(d, "t.json", json.dumps({"attribution": [
+                r"re:Duas metas, do [A-Z][a-z]+", r"re:decidiu por [A-Z][a-z]+"]}))
+            for body in ["Duas metas, do Pedro", "decidiu por Pedro"]:
+                page = self.write(d, "p.html", body)
+                self.assertEqual(0, run(check_page.main, [page])[0])
+                code, out = run(check_page.main, [page, "--terms-file", terms])
+                self.assertEqual(1, code, out)
+                self.assertIn("hard  attribution", out)
+
     def test_markdown_diagram_and_size(self):
         with tempfile.TemporaryDirectory() as d:
             page = self.write(d, "p.md", "word " * 50 + "\n```mermaid\ngraph TD\nA-->B\n```\n")
