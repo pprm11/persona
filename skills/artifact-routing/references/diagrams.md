@@ -22,6 +22,10 @@ A diagram earns its place when it shows a relationship that prose or a table sho
 - **Size limits.** Up to 14 nodes and 3 subgraphs per figure. Rendered width up to 1,250 px and height up to 1,400 px. Larger shrinks to unreadable text on an empty background. Beyond the limits, split.
 - **Labels.** Up to 26 characters per line and 2 lines per node, up to 16 characters per edge. Break with `<br/>`. Shortening labels gains about 20 percent of width, the rest comes from structure.
 - **Tight layout.** Start flowcharts with `%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%`.
+- **Edge labels.** A dark host theme can put light label text and a translucent gray box on a light page; state transition labels can also disappear.
+  For labeled edges set `themeVariables` in the init directive: `"textColor": "#0A0A0A"`, `"edgeLabelBackground": "#FBF9F6"`;
+  for state diagrams also set `"transitionLabelColor": "#0A0A0A"`. The static gate blocks missing settings.
+  Manual follow-up: render with dark and default themes; check contrast >= 4.5:1 for every non-empty `.edgeLabel span`. This is not automated here.
 - **Sequence diagrams** start with `autonumber`, so the text can cite "step 4". Add a numbered step list under complex ones.
 - **IDs and terms in labels.** Keep stable IDs and glossary terms in node labels (`R12`, `Router`), so the page can attach the definition on hover.
 
@@ -50,7 +54,7 @@ Use mermaid when it can draw the figure. When a figure is hand-written `<svg>` w
 
 ## Accessibility
 
-- Add `accTitle:` and `accDescr:` (or `accDescr { ... }`) as the first lines of every diagram. They produce the SVG title and description for screen readers.
+- Add `accTitle:` and `accDescr:` (or `accDescr { ... }`) after the diagram-type line. They produce the SVG title and description for screen readers; placing them before the type can prevent Mermaid 11 from detecting it.
 - For a complex figure add a text version in a collapsed `<details>` under the caption: nodes and edges as a short list or small table. Keep it in the same source block, so it goes stale together with the diagram.
 - Do not rely on hover for meaning. A node's meaning lives in its label and the text version, and the popover only repeats it.
 

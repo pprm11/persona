@@ -193,11 +193,34 @@ def estimate(fc):
 def check_block(n, src, caption):
     found = []
     body = src.strip()
-    kind = re.sub(r"%%\{.*?\}%%", "", body, flags=re.S).strip().split()[0] if body else ""
+    without_init = re.sub(r"%%\{\s*init\s*:.*?\}%%", "", body, flags=re.S | re.I)
+    type_line = re.search(r"^\s*(flowchart|graph|stateDiagram(?:-v2)?|sequenceDiagram)\b", without_init, re.M | re.I)
+    kind = type_line.group(1).lower() if type_line else ""
+    acc = re.search(r"^\s*acc(?:Title|Descr)\b", without_init, re.M)
+    if acc and type_line and acc.start() < type_line.start():
+        found.append(Finding(n, "warn", "move accTitle and accDescr after the diagram type; Mermaid 11 may report No diagram type detected"))
     if not re.search(r"^\s*accTitle\s*:", body, re.M) or not re.search(r"^\s*accDescr\b", body, re.M):
-        found.append(Finding(n, "warn", "add accTitle: and accDescr: as the first lines"))
+        found.append(Finding(n, "warn", "add accTitle: and accDescr: after the diagram type"))
     if not caption:
         found.append(Finding(n, "block", "no caption line before the figure: <p><strong>Figure: Title.</strong> ...</p>"))
+    lines = [line for line in without_init.splitlines() if not line.strip().startswith("%%")]
+    if kind in ("flowchart", "graph"):
+        has_labels = bool(parse_flowchart("\n".join(lines))["edge_labels"])
+    elif kind.startswith("statediagram"):
+        has_labels = any(re.search(r"--?>\s*[^:]+:\s*\S", line) for line in lines)
+    else:
+        has_labels = False
+    if has_labels:
+        required = {"textColor": "#0A0A0A", "edgeLabelBackground": "#FBF9F6"}
+        if kind.startswith("statediagram"):
+            required["transitionLabelColor"] = "#0A0A0A"
+        init = re.search(r"%%\{\s*init\s*:(.*?)\}%%", body, re.S | re.I)
+        variables = re.search(r"[\"']?themeVariables[\"']?\s*:\s*\{([^{}]*)\}", init.group(1)) if init else None
+        values = variables.group(1) if variables else ""
+        missing = [key for key in required if not re.search(r"(?:[\"']" + key + r"[\"']|\b" + key + r"\b)\s*:\s*[\"'][^\"']+?[\"']", values)]
+        if missing:
+            example = ", ".join(f'"{key}": "{required[key]}"' for key in missing)
+            found.append(Finding(n, "block", f"edge labels need themeVariables: add {example} to the init directive"))
     if kind not in ("flowchart", "graph"):
         return found
     fc = parse_flowchart(body)
