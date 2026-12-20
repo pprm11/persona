@@ -24,6 +24,27 @@ def blocking(found):
 
 
 class MermaidGateTest(unittest.TestCase):
+    def test_edge_label_theme_variables(self):
+        bad = page('A -- yes --> B').replace(INIT, '%%{init: {"themeVariables": {"lineColor": "#000"}}}%%')
+        self.assertTrue(any('textColor' in t and 'edgeLabelBackground' in t for t in blocking(gate.check(bad))))
+        good_init = '%%{init: {"themeVariables": {"textColor": "#0A0A0A", "edgeLabelBackground": "#FBF9F6"}}}%%'
+        for edge in ('A -- yes --> B', 'A -->|yes| B'):
+            self.assertFalse(blocking(gate.check(page(edge).replace(INIT, good_init))))
+        self.assertTrue(any('textColor' in t for t in blocking(gate.check(page('A -->|yes| B').replace(INIT, '')))))
+        self.assertFalse(blocking(gate.check(page('A --> B').replace(INIT, ''))))
+
+    def test_state_transition_color_and_sequence_exclusion(self):
+        init = '%%{init: {"themeVariables": {"textColor": "#0A0A0A", "edgeLabelBackground": "#FBF9F6"}}}%%'
+        state = init + '\nstateDiagram-v2\naccTitle: State\naccDescr: State\nA --> B: ready'
+        self.assertTrue(any('transitionLabelColor' in t for t in blocking(gate.check_block(1, state, 'caption'))))
+        state = state.replace('"edgeLabelBackground": "#FBF9F6"', '"edgeLabelBackground": "#FBF9F6", "transitionLabelColor": "#0A0A0A"')
+        self.assertFalse(blocking(gate.check_block(1, state, 'caption')))
+        self.assertFalse(blocking(gate.check_block(1, 'sequenceDiagram\nA->>B: hello', 'caption')))
+
+    def test_accessibility_before_type_warns(self):
+        src = 'accTitle: Title\naccDescr: Description\nflowchart TB\nA --> B'
+        self.assertTrue(any(f.level == 'warn' and 'No diagram type detected' in f.text for f in gate.check_block(1, src, 'caption')))
+
     def test_small_figure_with_legend_passes(self):
         html = page('A["CEO"]:::lead --> B["Engineering"]:::team\nA --> C["Sales"]:::team')
         self.assertEqual(gate.check(html), [])
