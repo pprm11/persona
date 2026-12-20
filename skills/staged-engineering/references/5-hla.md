@@ -49,22 +49,22 @@ C4 is a starting point. Select views by stakeholder concern and quality objectiv
 |---|---|---|
 | Context | What is in scope and which neighbors act on the same object? | Always |
 | Containers and blocks | What runs, who is responsible and how do parts connect? | Always |
-| Data, control and management planes | How does configuration reach the work, and what survives control-plane failure? | When those responsibilities exist |
+| Data, control and management planes | How does versioned configuration reach the work asynchronously with bounded delivery; how is the last-known configuration retained on control-plane failure and what if it is lost; what drives each plane's scaling? | When those responsibilities exist |
 | Decision and enforcement | Who decides, supplies facts, administers policy and enforces outcomes? | When decisions govern actions |
 | Runtime sequences | How do parts collaborate through failure and recovery? | Always |
-| Concurrency and state | What runs concurrently and what serializes each decision? | When concurrency or state matters |
-| Data and ownership | Who writes, reads and retains each datum, and what is authoritative? | When data is owned or exchanged |
+| Concurrency and state | What runs concurrently, what serializes each decision, and what are the business states and events? Transitions belong in the HLD. | When concurrency or state matters |
+| Data and ownership | Who writes, reads and retains each datum; what is authoritative; where are transaction boundaries; what consistency applies; and what is the sensitive-data lifecycle? | When data is owned or exchanged |
 | Effects and delivery | What delivery guarantee applies and where are duplicates handled? | When external effects occur |
 | Deployment | Where do blocks run and on which infrastructure? | Per relevant environment |
 | Failure and recovery | What fails together, who detects and acts, and how does service recover? | When dependencies or failure domains matter |
-| Observability and audit | How are service objectives measured and decisions reconstructed? | When operating or auditing the system |
-| Security and privacy | What crosses trust boundaries and how is sensitive data protected? | When trust boundaries or sensitive data exist |
-| Operation and evolution | How is the system changed, migrated and rolled back? | When deployment or evolution is in scope |
+| Observability and audit | How are objectives measured and the error-budget policy applied? How are audit and security records separated and tampering detected? | When operating or auditing the system |
+| Security and privacy | Show a trust-boundary diagram and data classifications per storage; state the processing basis and who confirms retention under applicable requirements. | When trust boundaries or sensitive data exist |
+| Operation and evolution | How are versions run together, backups restored, and changes migrated or rolled back? What criteria move a decision rule from observation to enforcement? | When deployment or evolution is in scope |
 | Cost | What drives cost and changes the choice? | When cost affects the decision |
 | Quality scenarios and tactics | How are measurable objectives achieved and verified? | Always |
 | Decisions | Which alternatives and trade-offs explain the structure? | For consequential decisions |
-| Risks, sensitivity and trade-offs | What can undermine objectives and who mitigates it? | When risks or debt exist |
-| Correspondence between views | How do elements and scenarios connect across views? | When multiple views describe the system |
+| Risks, sensitivity and trade-offs | Name sensitivity points, trade-off points and non-risks with their assumptions; who mitigates each risk? | When risks or debt exist |
+| Correspondence between views | Map blocks, planes, roles, ownership, deployment and scenarios across views. | When multiple views describe the system |
 
 Show dependency direction and its enforcement when layers or ports and adapters matter; identify failure behavior and timeout budgets where dependencies cross boundaries. Link each objective to a strategy, verification and stage 1 sub-objective. Give each risk and debt an owner and mitigation.
 

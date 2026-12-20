@@ -19,11 +19,12 @@ Series: ...
 ## Algorithms               one subsection each, id ALG# (A# is reserved for assumptions), pseudo-code in fenced blocks, conditions (e.g. DynamoDB ConditionExpression) written out
 ## Sequences                DIAGRAM: sequence per key scenario, with the error and timeout branches and where state is written
 ## Design alternatives      at least two real alternatives of the design, including doing nothing, and why they lose
-## Failure modes            table: failure · detection · behaviour · recovery
+## Failure modes            table: failure · effect · severity · cause · occurrence · priority · owner · detection · behaviour · recovery
+## Retry policy             attempt limits, bounded exponential backoff, jitter and retry throttling
 ## Configuration · ## Observability (log line, metrics, alarms, tracing, dashboard) · ## Security · ## Cost
 ## <Rollout>                stages, entry/exit criteria per stage (from BR#), kill switches, rollback
 ## Migration from the current state   steps by dependency, each with what blocks it (Q#)
-## Tests                    unit, contract, load; what each proves
+## Tests                    unit, contract, load; what each proves; deterministic concurrency simulation with injected network, disk and time failures where guarantees depend on event ordering
 ## Coverage                 table: R# / AC# / I# → where in this HLD → which test
 ## Technology choices       libraries and tools only; structural technology was decided in the HLA, and one of the two documents is the source for each choice
 ## Proof of concept results one subsection per POC + "What the proofs of concept leave open"
