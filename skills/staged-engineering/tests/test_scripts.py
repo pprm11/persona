@@ -77,7 +77,7 @@ class CheckPageTests(unittest.TestCase):
     def test_attribution_patterns_and_exceptions(self):
         failures = ["The owner's two goals", "Accepted by Maria", "At the request of Maria",
                     "decided by the team lead", "per Maria's request", "on Maria's request",
-                    "Maria's decision", "as Maria asked", "set by Pedro",
+                    "Maria's decision", "as Maria asked", "set by Rui",
                     "Team decision, 20/12/2026", "Decision of the team", "Decision of 20/12",
                     "Decided on 20 December", "Agreed on in March", "Settled in March", "Settled on 20/12"]
         passes = ["Owner of this question: Maria", "Source: rule set by the regulator, <https://example.org/rule>",
@@ -101,7 +101,7 @@ class CheckPageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             terms = self.write(d, "t.json", json.dumps({"attribution": [
                 r"re:Duas metas, do [A-Z][a-z]+", r"re:decidiu por [A-Z][a-z]+", r"re:decisão da equipe"]}))
-            for body in ["Duas metas, do Pedro", "decidiu por Pedro", "decisão da equipe"]:
+            for body in ["Duas metas, do Rui", "decidiu por Rui", "decisão da equipe"]:
                 page = self.write(d, "p.html", body)
                 self.assertEqual(0, run(check_page.main, [page])[0])
                 code, out = run(check_page.main, [page, "--terms-file", terms])
