@@ -47,6 +47,21 @@ class CheckPageTests(unittest.TestCase):
                     self.assertEqual(1, code, out)
                     self.assertIn("hard", out)
 
+    def test_file_name_linked_to_code_host_is_a_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            ok_html = self.write(d, "a.html", '<p>See <a href="https://github.com/o/r/blob/abc123/docs/rules.md#L8">rules.md</a>.</p>')
+            ok_md = self.write(d, "a.md", "See [rules.md](https://github.com/o/r/blob/abc123/docs/rules.md#L8).")
+            self.assertEqual(0, run(check_page.main, [ok_html, ok_md])[0])
+            for name, body in {
+                "bare.html": "<p>See rules.md for details.</p>",
+                "other-link.html": '<p>See <a href="https://example.com/rules.md">rules.md</a>.</p>',
+                "mixed.html": '<p><a href="https://github.com/o/r/blob/abc/x.py">x.py</a> and 04-rules.md</p>',
+                "relative.md": "See [rules.md](rules.md).",
+            }.items():
+                with self.subTest(name=name):
+                    code, out = run(check_page.main, [self.write(d, name, body)])
+                    self.assertEqual(1, code, out)
+
     def test_links_and_code_are_not_reader_text(self):
         with tempfile.TemporaryDirectory() as d:
             page = self.write(d, "p.html", '<a href="https://example.com/a/README.md">the guide</a>'

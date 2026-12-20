@@ -76,6 +76,16 @@ TAG = re.compile(r"<[^>]+>")
 HREF = re.compile(r"\b(?:href|src)=\"[^\"]*\"", re.I)
 
 
+CODE_HOST = r"https?://(?:www\.)?(?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)/[^\s\"')]*/(?:blob|blame|tree|raw|commit)/[^\s\"')]*"
+CODE_LINK_HTML = re.compile(rf"<a\b[^>]*\bhref\s*=\s*[\"']{CODE_HOST}[\"'][^>]*>.*?</a>", re.I | re.S)
+CODE_LINK_MD = re.compile(rf"\[[^\]]*\]\({CODE_HOST}(?:\s+[^)]*)?\)", re.I)
+
+
+def drop_code_host_links(raw: str) -> str:
+    """A file name shown as a link to a code host is a source the reader can open: it is not a work file."""
+    return CODE_LINK_MD.sub(" ", CODE_LINK_HTML.sub(" ", raw))
+
+
 def visible_text(raw: str, keep_code: bool) -> str:
     text = PRE.sub(" ", raw)
     text = HREF.sub(" ", text)
@@ -104,7 +114,7 @@ def load_terms(path: str | None) -> dict[str, list[str]]:
 def check(raw: str, args: argparse.Namespace, terms: dict[str, list[str]]) -> tuple[list[str], list[str]]:
     hard: list[str] = []
     soft: list[str] = []
-    with_code = visible_text(raw, keep_code=True)
+    with_code = visible_text(drop_code_host_links(raw), keep_code=True)
     prose = visible_text(raw, keep_code=False)
     allowed = {x.casefold() for x in args.allow_term}
     destinations = re.findall(r'''(?:href|src)\s*=\s*["']([^"']+)["']|\]\(([^)\s]+)(?:\s+[^)]*)?\)''', raw, re.I)
