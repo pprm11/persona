@@ -16,6 +16,8 @@ Series: ...
 ## Solution strategy      table: quality objective → approach → where the detail is
 ## Building blocks (C4 containers)   technology in each box, intent and protocol on each arrow, one sentence of responsibility per block
 ## Beyond C4: the views that carry the argument   see "Views beyond C4" below
+## Contracts at each boundary   one card per service, job and external-system boundary: protocol and style, delivery semantics, idempotency key, timeout, retry and backoff, auth at the boundary, versioning, owner, contract test, and the quality attributes promised there ([contracts-and-topology](contracts-and-topology.md))
+## Topology and coupling    deployment and runtime topology (services, data stores, queues, schedulers, external systems); who owns each datum; a coupling row per pair (sync or async, shared data, temporal coupling, connascence); how each part is replaced or scaled alone; the decoupling check
 ## Runtime views            one subsection per scenario: happy path, reverse events, kills, outage, bypass, scheduled sends...
 ## Deployment               per environment (dev / test / prod)
 ## Cross-cutting concepts · ## Observability and monitoring   logs (no PII, retention), metrics, alarms → destination, dashboard, tracing
@@ -92,7 +94,9 @@ The HLA shows the chosen structure and the ADRs. No SQL, no function signatures,
 | HA-14 | Does each journey have an SLI and SLO, each decision a record of input, policy version and outcome, and the audit trail retention with a legal basis? |
 | HA-15 | Does each consequential decision have an ADR with status, at least two real options, reasons for rejection, negative consequences and confirmation? |
 | HA-16 | Is the HLA free of SQL, function signatures, lock order and pseudocode? |
+| HA-17 | Does every boundary have a contract card that passes CT-1 to CT-9 of [contracts-and-topology](contracts-and-topology.md) at the HLA level? |
+| HA-18 | Does the topology and coupling section pass TC-1 to TC-5, and does the decoupling check justify every component whose replacement changes others? |
 
 ## Done when
 
-Each ADR says "We will ...", has the strongest alternative and why it loses, and the negative consequence; routine decisions sit in the decisions file and have no ADR; the cost has a price source and a volume source; the traffic diagram covers everything that passes and everything that does not.
+Every boundary has a service or integration contract with its quality attributes, and the decoupling check is complete. Each ADR says "We will ...", has the strongest alternative and why it loses, and the negative consequence; routine decisions sit in the decisions file and have no ADR; the cost has a price source and a volume source; the traffic diagram covers everything that passes and everything that does not.

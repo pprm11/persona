@@ -22,6 +22,8 @@ Series: ...
 ## In one minute            4 to 6 sentences, answer first, the ask (who confirms which NOT VERIFIED item), with tags
 ## Objective by objective   for each sub-objective and rule of stage 1: today's indicator value (per day over the recent window), what meets it, what violates it, with proof and a real example
 ## What the as-is means for <the design>   AS1, AS2...: one constraint each, with the fact's tag and the BR#/R#/A# it touches
+## Contracts today        per boundary, the contract as it behaves now: observed timeout, retry, idempotency, ordering, delivery, auth and versioning, each with proof or NOT VERIFIED; the gap against the promise of stage 1 ([contracts-and-topology](contracts-and-topology.md))
+## Topology and coupling today   services, data stores, queues, schedulers and external systems per environment; who writes each datum; coupling per pair (sync or async, shared data, temporal); what cannot be replaced or scaled alone today
 ## 1 Orientation · 2 Product by environment · 3 Facts that most change decisions · 4 Top risks, stated as facts
 ## 5 Questions for <owner> · 6 Not verified · 7 Recheck of <date> · 8 How to read the full report · 9 More views (diagrams)
 ```
@@ -38,7 +40,7 @@ Facts carry the source the reader can open (code at a commit, a command output s
 
 ## Diagrams required
 
-Context and containers of what exists today; the path of one request or unit of work end to end; where decisions are made today (a map of places, with the ones that bypass the shared path). Per-day indicator series as a chart or a table.
+Context and containers of what exists today; the path of one request or unit of work end to end; where decisions are made today (a map of places, with the ones that bypass the shared path). Per-day indicator series as a chart or a table. The topology of today with the coupling of each pair marked (sync, async, shared data).
 
 ## Reviewer checks (yes or no)
 
@@ -50,6 +52,8 @@ Context and containers of what exists today; the path of one request or unit of 
 | AI-4 | The page decides nothing and proposes no solution |
 | AI-5 | The diagrams show the real flow, including paths that bypass the shared one |
 | AI-6 | Every claim from documentation, a knowledge base or an earlier report was re-read at the source before use |
+| AI-7 | Every boundary has today's contract fields with proof or NOT VERIFIED, and the gap against stage 1's promise |
+| AI-8 | The topology and coupling of today pass TC-1 to TC-3 of [contracts-and-topology](contracts-and-topology.md), including shared tables between owners |
 
 ## Done when
 

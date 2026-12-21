@@ -14,6 +14,7 @@ Series: ...
 ## Comparison against the spine   criteria come from the sub-objectives and rules of stage 1; one row per option family, one column per sub-objective, with evidence in each cell
 ## Comparison by segment    candidates, criterion-level evidence, operating/commercial fit and uncertainty
 ## Adopted, adapted, rejected or unresolved   approach/practice · source · verdict · where in the series · why · what could change it
+## Contracts and coupling of each family   which contract fields each family gives at its boundary (delivery semantics, idempotency, status query for an unknown result, versioning, auth) and which the series would build; the coupling it imposes (shared data, sync dependency, lock-in) and how hard it is to replace ([contracts-and-topology](contracts-and-topology.md))
 ## Public benchmarks        table: number · what it measures · source with date · label · where the series uses it
 ## Gaps                     what has no public number and how the test environment will measure it
 ## Open questions · ## Next steps
@@ -51,6 +52,7 @@ A map of the alternative families (how each solves the job); a comparison matrix
 | MS-4 | Each adopted or adapted practice names where it lands in stages 4 to 6 |
 | MS-5 | Each benchmark is used by a decision, with its denominator and conditions |
 | MS-6 | Pattern references name the pattern and its source (a named architectural, DDD or rules-engine pattern), not just a product |
+| MS-7 | Each family states the contract fields it gives, the coupling it imposes and what replacing it would change |
 
 ## Done when
 

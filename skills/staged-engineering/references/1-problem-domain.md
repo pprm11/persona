@@ -28,6 +28,7 @@ State each rule or fact only. Record the owner, date and effect in `decisions-rN
 ### Event classes         MECE: every event belongs to exactly one class
 ### Business rules        BR#: rule anatomy (rule-anatomy.md): statement, source, type, precedence, owner, sub-objective served, at least one example and one near miss
 ### Invariants            what must never happen, apart from the rules, each with a source
+## Boundaries and contracts   every hand-off between owners, in business words: who hands what to whom, the promise each side makes (what is true after, what must never happen twice, how fast, who answers a failure), the owner on each side; no technology, no schema ([contracts-and-topology](contracts-and-topology.md))
 ## Requirements             R#, in EARS, each tracing to a BR# or G#
 ### Quality scenarios       QS#: source, stimulus, environment, response, measure (with source for the number)
 ## Profiles                 contract + profiles for the scoped segments, with AC# per profile; a first profile only when the owner selected it
@@ -71,7 +72,8 @@ Domain story or event timeline (no systems); subdomain map with the reason for e
 | DP-11 | The text may name binding choices already made by the user, including a chosen product or framework and constraints; it introduces no solution choices and carries no solution benchmark results |
 | DP-12 | The sub-objectives are MECE, each has an indicator, and the split is proved with real cases |
 | DP-13 | Every open question has an owner and the effect of each answer |
+| DP-14 | Every boundary between owners is named with its promise and an owner on each side; checks CT-1 and CT-2 of [contracts-and-topology](contracts-and-topology.md) pass for this stage |
 
 ## Done when
 
-A cold reader can explain whose problem this is, why each party cares, how needs differ across the scoped segments, which outcomes and rules matter, how R#/AC# follow from them, and which consequential claims still need validation. The document preserves binding choices, leaves unchosen implementation technology open, and does not silently narrow the user's scope.
+A cold reader can explain whose problem this is, why each party cares, how needs differ across the scoped segments, which outcomes and rules matter, how R#/AC# follow from them, and which consequential claims still need validation. Every boundary has a named promise and owners. The document preserves binding choices, leaves unchosen implementation technology open, and does not silently narrow the user's scope.

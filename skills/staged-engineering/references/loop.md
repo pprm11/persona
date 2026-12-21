@@ -43,6 +43,8 @@ Usual returns:
 | A POC missed its limit | Options; the requirement too if no option can meet it |
 | An ordinary change crosses a boundary of the model | Solution domain |
 | The detail cannot meet a contract or a limit | HLA, with the next alternative |
+| A boundary has no contract, or a contract field cannot be met (no idempotency key, no way to resolve an unknown result) | The stage that owns that boundary: problem domain for the promise, solution domain for the domain contract, HLA for the integration contract |
+| Replacing or scaling one part forces changes in others | HLA, topology and coupling; the solution domain if the coupling comes from the model |
 | A release moves an indicator the wrong way | Roll back first, then the stage that owns the premise |
 
 Before returning, write one sentence with the premise that failed and its evidence. Log date, from, to, premise and result in `return-log.md`. The reader documents show only the current state.
@@ -71,7 +73,7 @@ Go on with a working assumption (A#) when the choice can be undone. Record who a
 
 ## Close or stop a stage
 
-1. Draft, then independent reviews. Reviewers do not see each other's findings. Three lenses are enough when the choice is easy to undo. Add lenses for choices that are hard to undo.
+1. Draft, then independent reviews. Every review covers the two core outputs, contracts and topology with coupling, with checks CT-1 to CT-9 and TC-1 to TC-5 of [contracts-and-topology](contracts-and-topology.md); a stage with a blocking finding there does not close, whatever else passes. Reviewers do not see each other's findings. Three lenses are enough when the choice is easy to undo. Add lenses for choices that are hard to undo.
 2. Fix blocking findings and record the rest. Repeat until none remains.
 3. Stop when findings grow for two rounds, when two fixes with the same premise fail, or when the same premise returns twice. Write the premise, the numbers by round and the cause. Decide if the choice is reversible and in scope; otherwise ask.
 4. Before closing, answer: "what did we learn here that makes an earlier stage wrong?" Write the answer, even when it is "nothing".

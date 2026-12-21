@@ -182,6 +182,137 @@ class CheckPageTests(unittest.TestCase):
             self.assertEqual(0, run(check_page.main, [two, '--series', '--strict'])[0])
 
 
+CONTRACTS_HLA = (
+    "## Contracts at each boundary\n\n"
+    "| Boundary | Operation | Preconditions | Postconditions | Errors | Idempotency key | Timeout | Retry and backoff "
+    "| Ordering and delivery | Versioning | Owner | Test |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+    "| Intake to sender | send(message) | lead opted in | one send recorded | domain error: opted out; system error: "
+    "provider down | message key | 2 s | 3 retries, exponential backoff with jitter | per lead, at-least-once "
+    "| v1, additive fields only, backward compatible | sending team | consumer-driven contract test |\n"
+)
+TOPOLOGY = (
+    "## Topology and coupling\n\n"
+    "The intake service, the sender worker, the queue and the database run apart. The sender owns the send log.\n\n"
+    "| Pair | Sync or async | Shared data | Temporal coupling | Replace or scale alone |\n|---|---|---|---|---|\n"
+    "| Intake to sender | asynchronous, through the queue | none | none | replace the sender: only the adapter "
+    "changes; scale the worker alone |\n"
+)
+CONTRACTS_HLD_EXTRA = (
+    "\nThe request schema is in the block below. The state machine of a send is pending, sent, failed, unknown.\n"
+    "An unknown result (timeout after the provider accepted) is resolved by a status query with the same key.\n"
+)
+
+
+class StageSectionTests(unittest.TestCase):
+    def write(self, folder, name, text):
+        path = Path(folder) / name
+        path.write_text(text, encoding="utf-8")
+        return str(path)
+
+    def test_without_stage_no_structure_is_required(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = self.write(d, "p.md", "# HLA\n\nSome text.\n")
+            self.assertEqual(0, run(check_page.main, [page])[0])
+
+    def test_every_stage_needs_a_contracts_section(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = self.write(d, "p.md", "# Stage\n\n## In one minute\n\nText.\n")
+            for stage in ["problem-domain", "as-is", "market-study", "solution-domain", "hla", "hld"]:
+                with self.subTest(stage=stage):
+                    code, out = run(check_page.main, [page, "--stage", stage])
+                    self.assertEqual(1, code, out)
+                    self.assertIn("hard  missing section: contracts", out)
+            ok = self.write(d, "ok.md", "# Problem\n\n## Boundaries and contracts\n\nThe lead's channel promises one reply.\n")
+            self.assertEqual(0, run(check_page.main, [ok, "--stage", "problem-domain"])[0])
+
+    def test_architecture_stages_need_topology_and_coupling(self):
+        with tempfile.TemporaryDirectory() as d:
+            for stage in ["as-is", "hla", "hld"]:
+                with self.subTest(stage=stage):
+                    page = self.write(d, "p.md", "# X\n\n## Contracts\n\nText.\n")
+                    code, out = run(check_page.main, [page, "--stage", stage])
+                    self.assertEqual(1, code, out)
+                    self.assertIn("missing section: topology", out)
+                    self.assertIn("missing section: coupling", out)
+            page = self.write(d, "p.md", "# X\n\n## Contracts\n\nText.\n")
+            self.assertEqual(0, run(check_page.main, [page, "--stage", "market-study"])[0])
+            code, out = run(check_page.main, [page, "--stage", "solution-domain"])
+            self.assertNotIn("missing section", out)
+            self.assertIn("contracts section lacks: preconditions", out)
+
+    def test_hla_contract_and_coupling_fields(self):
+        with tempfile.TemporaryDirectory() as d:
+            good = self.write(d, "hla.md", "# HLA\n\n" + CONTRACTS_HLA + "\n" + TOPOLOGY)
+            code, out = run(check_page.main, [good, "--stage", "hla"])
+            self.assertEqual(0, code, out)
+            no_key = CONTRACTS_HLA.replace("Idempotency key", "Key")
+            page = self.write(d, "p.md", "# HLA\n\n" + no_key + "\n" + TOPOLOGY)
+            code, out = run(check_page.main, [page, "--stage", "hla"])
+            self.assertEqual(1, code, out)
+            self.assertIn("contracts section lacks: idempotency", out)
+            no_replace = TOPOLOGY.replace("Replace or scale alone", "Notes").replace("replace the sender", "the sender")
+            page = self.write(d, "p.md", "# HLA\n\n" + CONTRACTS_HLA + "\n" + no_replace)
+            code, out = run(check_page.main, [page, "--stage", "hla"])
+            self.assertEqual(1, code, out)
+            self.assertIn("topology and coupling section lacks: replacement", out)
+
+    def test_fields_outside_the_contracts_section_do_not_count(self):
+        with tempfile.TemporaryDirectory() as d:
+            moved = "# HLA\n\n## Contracts\n\nSee below.\n\n## Notes\n\n" + CONTRACTS_HLA.split("\n", 2)[2] + "\n" + TOPOLOGY
+            page = self.write(d, "p.md", moved)
+            code, out = run(check_page.main, [page, "--stage", "hla"])
+            self.assertEqual(1, code, out)
+            self.assertIn("contracts section lacks", out)
+            nested = "# HLA\n\n## Contracts\n\n### Intake to sender\n\n" + CONTRACTS_HLA.split("\n", 2)[2] + "\n" + TOPOLOGY
+            self.assertEqual(0, run(check_page.main, [self.write(d, "n.md", nested), "--stage", "hla"])[0])
+
+    def test_hld_needs_schema_state_machine_and_unknown_result(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = self.write(d, "p.md", "# HLD\n\n" + CONTRACTS_HLA + "\n" + TOPOLOGY)
+            code, out = run(check_page.main, [page, "--stage", "hld"])
+            self.assertEqual(1, code, out)
+            for field in ["schema", "state machine", "unknown result"]:
+                self.assertIn(field, out)
+            full = "# HLD\n\n" + CONTRACTS_HLA + CONTRACTS_HLD_EXTRA + "\n" + TOPOLOGY
+            code, out = run(check_page.main, [self.write(d, "f.md", full), "--stage", "hld"])
+            self.assertEqual(0, code, out)
+
+    def test_html_headings_and_terms_file_for_another_language(self):
+        with tempfile.TemporaryDirectory() as d:
+            html_page = self.write(d, "p.html", "<h1>Problem</h1><h2>Boundaries and contracts</h2><p>One reply.</p>")
+            self.assertEqual(0, run(check_page.main, [html_page, "--stage", "problem-domain"])[0])
+            pt = self.write(d, "pt.md", "# Problema\n\n## Contratos nas fronteiras\n\nUma resposta.\n")
+            self.assertEqual(1, run(check_page.main, [pt, "--stage", "problem-domain"])[0])
+            terms = self.write(d, "t.json", json.dumps({"contracts_heading": ["contratos"]}))
+            self.assertEqual(0, run(check_page.main, [pt, "--stage", "problem-domain", "--terms-file", terms])[0])
+
+
+class TemplateTests(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def test_every_stage_template_has_the_two_core_sections(self):
+        refs = self.ROOT / "references"
+        for name in ["1-problem-domain.md", "2-as-is.md", "3-market-study.md", "4-solution-domain.md", "5-hla.md", "6-hld.md"]:
+            text = (refs / name).read_text(encoding="utf-8")
+            with self.subTest(template=name):
+                self.assertRegex(text, r"(?im)^## [^\n]*contract", "skeleton lacks a contracts section")
+                self.assertIn("contracts-and-topology.md", text)
+                if name in {"2-as-is.md", "5-hla.md", "6-hld.md"}:
+                    self.assertRegex(text, r"(?im)^## [^\n]*topology and coupling")
+
+    def test_core_reference_is_linked_and_names_its_sources(self):
+        skill = (self.ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("references/contracts-and-topology.md", skill)
+        core = (self.ROOT / "references" / "contracts-and-topology.md").read_text(encoding="utf-8")
+        for pattern in ["ports and adapters", "outbox", "idempotent receiver", "anti-corruption layer", "bulkhead",
+                        "circuit breaker", "connascence", "Balancing Coupling", "consumer-driven", "unknown result",
+                        "decoupling check"]:
+            self.assertIn(pattern.casefold(), core.casefold(), pattern)
+        for loop_file in ["loop.md", "quality-gates.md"]:
+            text = (self.ROOT / "references" / loop_file).read_text(encoding="utf-8")
+            self.assertIn("contracts-and-topology.md", text, loop_file)
+
+
 class CheckSpineTests(unittest.TestCase):
     def test_comments_and_empty_out_of_scope_reason(self):
         with tempfile.TemporaryDirectory() as d:

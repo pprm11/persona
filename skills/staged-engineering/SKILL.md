@@ -11,6 +11,15 @@ Terms: **working layer** (traces, decisions, returns, reviews, evidence) and **r
 
 This skill covers individual design stages and the connected series with its traceability. If your organization has its own procedure for this, follow that and use this one as the generic fallback, or when the user asks for it. Keep any safety and authorization rules that apply. For a team RFC about a decision outside these stage contracts, use your RFC skill if you have one. For a stage written as an RFC, use both and keep the stage contract.
 
+## Two outputs that are never optional
+
+Every stage delivers two things, and everything else in the templates is replaceable detail:
+
+1. **Contracts** at every boundary between contexts, services, jobs and external systems: operation, typed inputs and outputs, preconditions and postconditions, domain errors apart from system errors, idempotency and its key, timeout, retry and backoff, ordering and delivery semantics (at-most-once, at-least-once, effectively-once), the unknown result, auth at the boundary, versioning and compatibility, the owner and a consumer-driven contract test. The problem domain names the boundaries and their promises; the solution domain gives the domain contracts and events; the HLA gives the service and integration contracts with their quality attributes; the HLD gives the exact schemas, state machines and failure handling, including an unknown result.
+2. **Infrastructure topology and decoupling**, in the as-is, the HLA and the HLD: services, data stores, queues, schedulers and external systems; which side owns each datum; the coupling of each pair (sync or async, shared data, temporal); how each part is replaced or scaled alone; and a decoupling check (for each component, what breaks if it is replaced and how many others change).
+
+A section of a template can be merged, renamed or cut when a cheaper form answers the same question, and any technology can be swapped. These two cannot be dropped or deferred without an accepted limit (L#) with an owner. Fields, patterns with sources (ports and adapters, outbox, idempotent receiver, anti-corruption layer, bulkhead, circuit breaker, connascence and coupling balance) and checks CT-1 to CT-9 and TC-1 to TC-5: [references/contracts-and-topology.md](references/contracts-and-topology.md). `scripts/check_page.py --stage <stage>` fails a page that lacks them.
+
 ## Choose the scope
 
 Infer the requested stage from the user's goal, even when no skill or stage number is named. A request to define the problem domain selects stage 1. Read its template and the shared rules, then produce only that stage. An explicit invocation can name its scope, for example "problem domain only" or "HLA only". Use the table below to route every other individual stage.
@@ -27,12 +36,12 @@ This skill owns the genre: which documents the series has and what each must con
 
 | # | Stage | Answers | Template |
 |---|---|---|---|
-| 1 | Problem domain (RFC) | What must be true, for whom, under which rules (BR#), requirements (R#), quality scenarios (QS#) and acceptance checks (AC#) | `references/1-problem-domain.md` |
-| 2 | As-is | Where each piece runs today; what is LIVE, STALE, ABSENT or NOT VERIFIED, with proof | `references/2-as-is.md` |
-| 3 | Market study | Alternatives, public practices and benchmarks: adopted, adapted, rejected or unresolved | `references/3-market-study.md` |
-| 4 | Solution domain (RFC) | Contexts, aggregates, invariants (I#), commands, policies and placement | `references/4-solution-domain.md` |
-| 5 | HLA | Containers, runtime views, deployment, observability, 1-3-1 cost and ADRs | `references/5-hla.md` |
-| 6 | HLD | Routes, data items, algorithms, sequences, failure modes, rollout, tests, technology and POCs | `references/6-hld.md` |
+| 1 | Problem domain (RFC) | What must be true, for whom, under which rules (BR#), requirements (R#), quality scenarios (QS#), acceptance checks (AC#), and the boundaries with their promises | `references/1-problem-domain.md` |
+| 2 | As-is | Where each piece runs today; what is LIVE, STALE, ABSENT or NOT VERIFIED, with proof; today's contracts, topology and coupling | `references/2-as-is.md` |
+| 3 | Market study | Alternatives, public practices and benchmarks: adopted, adapted, rejected or unresolved; the contract fields and coupling each family brings | `references/3-market-study.md` |
+| 4 | Solution domain (RFC) | Contexts, aggregates, invariants (I#), commands, policies, placement, and the domain contracts and events between contexts | `references/4-solution-domain.md` |
+| 5 | HLA | Containers, service and integration contracts, topology and coupling, runtime views, deployment, observability, 1-3-1 cost and ADRs | `references/5-hla.md` |
+| 6 | HLD | Exact contracts (schemas, state machines, failure handling with the unknown result), topology and coupling per component, routes, data items, algorithms, sequences, failure modes, rollout, tests, technology and POCs | `references/6-hld.md` |
 
 Each stage has working Markdown with IDs and traces, and a reader edition with names instead of IDs. The series README (working layer) holds the index, the decisions, the open questions with owners, the accepted limits (L#) and the revision history. The reader edition has none of the history.
 
@@ -66,11 +75,12 @@ They are in `references/cross-cutting.md`. Apply these rules:
 9. **The reader edition shows the result, not the process.** No votes, rounds, councils, judges, tools or models, no candidates that lost the process, no revision history, no work-file citations, no "how we checked", no first person. Do not attribute goals or decisions to people; state decisions as dated design facts, with the name exceptions in [reader-edition](references/reader-edition.md). Detail goes into the result, not into the path. Each number appears once, in the stage that owns it, with a source the reader can open. Items are labeled by name, not by code. Terms are the team's. Every indicator carries its formula. [reader-edition](references/reader-edition.md); check with `scripts/check_page.py`.
 10. **What a stage defines, every later stage uses.** The goal, its MECE sub-objectives (proved with real cases) and the rules are the spine. Each later stage says what it does with each spine item, and an item no stage uses is cut. Each stage opens where the previous closed. [spine](references/spine.md); check with `scripts/check_spine.py`.
 11. **Each stage has its own page and its diagrams.** The problem domain is a page of its own. Each template lists the drawn diagrams its stage needs; boxes made with CSS or a table are not a diagram. The HLA goes beyond C4 (control and data plane, decision and enforcement points, trust boundaries, failure domains). Rules in a decision domain follow [rule-anatomy](references/rule-anatomy.md).
-12. **Research the craft, then write, small.** Before writing a stage, read how that document is done well (reference standards, good published examples) and put what it must contain in the brief. Build only what was asked: a plan request yields a plan. Choose the smallest design that the evidence supports.
+12. **Contracts and decoupled topology in every stage.** See "Two outputs that are never optional" above; a stage that lacks them does not close.
+13. **Research the craft, then write, small.** Before writing a stage, read how that document is done well (reference standards, good published examples) and put what it must contain in the brief. Build only what was asked: a plan request yields a plan. Choose the smallest design that the evidence supports.
 
 ## Flow to create a stage
 
-0. **Research the craft first** (rule 12): how this kind of document is done well, and what it must contain; then the evidence.
+0. **Research the craft first** (rule 13): how this kind of document is done well, and what it must contain; then the evidence.
 1. **Read the source for the selected scope**: look first for an existing series on the same system and extend it as a new revision. In a series, the previous stages, the decisions file and the code at the cited commit. For an individual stage, use the available relevant evidence and mark missing inputs as described above. For the as-is, read only from the systems (no deploy, no new resource, no config change, no secret printed).
 2. **Build the trace** (`trace-<stage>.md`): each source item the stage must answer, the element that answers it, and a status: covered, stale, missing, contradicts or orphan. A stage without a trace is not ready.
 3. **Write from the stage template** in `references/`. When other people decide, give neutral pros and cons. When the user asks for a decision, give a 1-3-1 with a recommendation and the reason.
@@ -81,8 +91,9 @@ They are in `references/cross-cutting.md`. Apply these rules:
    - every cited `path:lines` was re-read with `git show <sha>:<path> | sed -n '<a>,<b>p'` and the excerpt says what the text claims;
    - every POC has a negative control that fails without the protection under test;
    - the cost covers the topology of the Deployment section, line by line;
-   - no cited command prints a secret value.
-7. **Run the reader-edition and spine checks**: `scripts/check_page.py` on the reader page and reader Markdown if one exists; `scripts/check_spine.py` on the working Markdown of the series so far, then the yes or no checks at the end of the stage template.
+   - no cited command prints a secret value;
+   - every boundary in scope has its contract card with the fields this stage delivers, and (as-is, HLA, HLD) the topology and coupling section has the decoupling check (CT-1 to CT-9, TC-1 to TC-5).
+7. **Run the reader-edition and spine checks**: `scripts/check_page.py --stage <stage>` on the reader page and reader Markdown if one exists; `scripts/check_spine.py` on the working Markdown of the series so far, then the yes or no checks at the end of the stage template.
 8. **Verify** with the `artifact-routing` checks (`preserve.py` if the text was rewritten, `permalinks.py --check`, `privacy_scan.py`, and the page build with no broken anchor and no ID without a definition). The build runs locally even when publishing is not allowed.
 9. **Publish** (only when the user authorizes publication): one page per stage, with the problem domain on its own page, plus an index page linking all stages. Build with `artifact-routing` (`reader-page.md`).
 
@@ -107,7 +118,7 @@ Use a cheap model for mechanical checks, a mid-tier model to read and write one 
 
 ## Diagrams, page and scripts
 
-This skill bundles two lexical checks, `scripts/check_page.py` (work-file names, local paths, process words, model names, revision history, first-person process, internal codes, repeated numbers, size, diagram count) and `scripts/check_spine.py` (spine items per stage, orphans). Their tests are in `tests/`. Everything else below belongs to `artifact-routing`.
+This skill bundles two lexical checks, `scripts/check_page.py` (work-file names, local paths, process words, model names, revision history, first-person process, internal codes, repeated numbers, size, diagram count, and with `--stage` the contracts section and the topology and coupling section with their fields) and `scripts/check_spine.py` (spine items per stage, orphans). Their tests are in `tests/`. Everything else below belongs to `artifact-routing`.
 
 When the user asks to turn existing stages into an artifact or to expand an existing handbook, hand off to the installed artifact-routing skill before choosing a page generator. Carry the working artifact, its source inventory, delivery language and interaction requirements into that handoff. A standalone Markdown stage can still be delivered without a page.
 

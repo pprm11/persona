@@ -30,6 +30,11 @@ How to write, build and check each document belongs to the `artifact-routing` sk
 - Stage cards (one per stage, with its question and its state) and a block of decisions and open questions go on the page. No revision numbers.
 - Publish only with the user's word (or when they asked for an artifact).
 
+## Contracts and topology (never replaceable)
+
+- Every stage delivers the contract of each boundary and, from the as-is on, the topology with its coupling. The fields each stage adds, the patterns and the decoupling check: [contracts-and-topology](contracts-and-topology.md). Check with `scripts/check_page.py --stage <stage>`.
+- Everything else in a template is replaceable detail: merge, rename or cut a section when a cheaper form answers the same question. These two stay.
+
 ## Reader edition and spine
 
 - Result, not process; no work-file citations; each number once; team words; names as labels; every indicator with its formula: [reader-edition](reader-edition.md). Check with `scripts/check_page.py`.

@@ -5,12 +5,19 @@ Hard findings (exit 1): work-file names, local paths, process narrative, revisio
 first-person process, attribution of goals or decisions, including decision labels and dates. Soft findings (exit 1 only with --strict): internal codes used as labels,
 numbers repeated within one section (digits in dates and PR or card ids are ignored), size above --max-words, fewer diagrams than --min-diagrams.
 
+With --stage (hard): the page lacks a contracts section; for as-is, hla and hld, a topology section and a
+coupling section (one "Topology and coupling" heading is both); for solution-domain, hla and hld, a contracts
+section without the fields that stage defines; for hla and hld, a topology and coupling section without sync or
+async, shared data, temporal coupling, replacement and scaling. A heading matches in English; extend it for
+another language with "contracts_heading", "topology_heading" or "coupling_heading", and a field with
+"field_<name>" (spaces as underscores, e.g. "field_unknown_result") in terms.json.
+
 These checks are lexical. They catch the patterns that are easy to see in text; a reviewer still
 reads the page for the semantic rules in references/reader-edition.md.
 
 Usage:
   python -I check_page.py page.html [more files] [--terms-file terms.json] [--strict]
-         [--min-diagrams N] [--max-words N] [--allow-term TERM] [--allow-code CODE ...] [--number-repeats N]
+         [--stage STAGE] [--min-diagrams N] [--max-words N] [--allow-term TERM] [--allow-code CODE ...] [--number-repeats N]
 
 terms.json (optional) extends the built-in lists, for another language or house words:
   {"process": ["rodada", "votado"], "history": ["o que mudou"], "first_person": ["eu rodei"],
@@ -148,6 +155,8 @@ def check(raw: str, args: argparse.Namespace, terms: dict[str, list[str]]) -> tu
     diagrams = diagram_count(raw)
     if diagrams < args.min_diagrams:
         soft.append(f"diagrams: {diagrams}, at least {args.min_diagrams} expected")
+    if args.stage:
+        hard += stage_findings(raw, args.stage, terms)
     return hard, soft
 
 
@@ -172,6 +181,95 @@ def number_counts(text: str) -> Counter:
     return Counter(n.replace(" ", "") for n in NUMBER.findall(text) if not YEAR.fullmatch(n))
 
 
+# Contracts and topology are the two outputs every stage must have (references/contracts-and-topology.md).
+STAGES = ["problem-domain", "as-is", "market-study", "solution-domain", "hla", "hld"]
+HEADINGS = {
+    "contracts": r"contract",
+    "topology": r"topolog",
+    "coupling": r"coupl",
+}
+NEEDS_TOPOLOGY = {"as-is", "hla", "hld"}
+FIELDS = {
+    "preconditions": r"pre-?conditions?",
+    "postconditions": r"post-?conditions?",
+    "errors": r"\berrors?\b",
+    "idempotency": r"idempoten",
+    "timeout": r"\btime-?outs?\b",
+    "retry": r"\bretr(?:y|ies|ied)\b",
+    "backoff": r"back-?off",
+    "ordering": r"\border(?:ing|ed)\b",
+    "delivery": r"at-(?:most|least)-once|effectively-once|exactly-once|delivery semantics?",
+    "versioning": r"version|compatib",
+    "owner": r"\bowner",
+    "contract test": r"contract tests?|consumer-driven",
+    "schema": r"schemas?\b",
+    "state machine": r"state (?:machine|diagram)",
+    "unknown result": r"unknown (?:result|outcome)",
+    "sync or async": r"\b(?:a?sync|a?synchronous)\b",
+    "shared data": r"shared (?:data|database|tables?|storage)|\bowns?\b",
+    "temporal coupling": r"temporal",
+    "replacement": r"replac",
+    "scaling": r"\bscal(?:e|es|ed|ing)\b",
+}
+CONTRACT_FIELDS = {
+    "solution-domain": ["preconditions", "postconditions", "errors", "idempotency", "ordering", "owner"],
+    "hla": ["preconditions", "postconditions", "errors", "idempotency", "timeout", "retry", "backoff", "ordering",
+            "delivery", "versioning", "owner", "contract test"],
+}
+CONTRACT_FIELDS["hld"] = CONTRACT_FIELDS["hla"] + ["schema", "state machine", "unknown result"]
+COUPLING_FIELDS = ["sync or async", "shared data", "temporal coupling", "replacement", "scaling"]
+HEADING_HTML = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", re.I | re.S)
+HEADING_MD = re.compile(r"(?m)^(#{1,6})\s+(.+?)\s*#*\s*$")
+
+
+def sections(raw: str) -> list[tuple[str, str]]:
+    """(heading text, section body including its subsections) for every heading in HTML or Markdown."""
+    found = [(m.start(), m.end(), int(m.group(1)), m.group(2)) for m in HEADING_HTML.finditer(raw)]
+    found += [(m.start(), m.end(), len(m.group(1)), m.group(2)) for m in HEADING_MD.finditer(CODE_FENCE.sub(blank, raw))]
+    found.sort()
+    result = []
+    for i, (start, end, level, title) in enumerate(found):
+        stop = next((s for s, _, lv, _ in found[i + 1:] if lv <= level), len(raw))
+        result.append((visible_text(title, keep_code=True).strip(), raw[end:stop]))
+    return result
+
+
+CODE_FENCE = re.compile(r"```.*?```", re.S)
+
+
+def blank(match: re.Match) -> str:
+    """Keep offsets while hiding fenced code from the Markdown heading search."""
+    return re.sub(r"[^\n]", " ", match.group(0))
+
+
+def stage_findings(raw: str, stage: str, terms: dict[str, list[str]]) -> list[str]:
+    hard: list[str] = []
+    parts = sections(raw)
+
+    def matching(kind: str) -> list[str]:
+        patterns = [HEADINGS[kind]] + terms.get(f"{kind}_heading", [])
+        return [body for title, body in parts if any(re.search(p, title, re.I) for p in patterns)]
+
+    def lacking(names: list[str], text: str) -> list[str]:
+        return [n for n in names
+                if not any(re.search(p, text, re.I) for p in [FIELDS[n]] + terms.get("field_" + n.replace(" ", "_"), []))]
+
+    required = ["contracts"] + (["topology", "coupling"] if stage in NEEDS_TOPOLOGY else [])
+    bodies = {kind: matching(kind) for kind in required}
+    hard += [f"missing section: {kind}" for kind in required if not bodies[kind]]
+    if bodies["contracts"] and stage in CONTRACT_FIELDS:
+        text = visible_text(" ".join(bodies["contracts"]), keep_code=True)
+        missing = lacking(CONTRACT_FIELDS[stage], text)
+        if missing:
+            hard.append("contracts section lacks: " + ", ".join(missing))
+    if stage in {"hla", "hld"} and bodies["topology"] and bodies["coupling"]:
+        text = visible_text(" ".join(bodies["topology"] + bodies["coupling"]), keep_code=True)
+        missing = lacking(COUPLING_FIELDS, text)
+        if missing:
+            hard.append("topology and coupling section lacks: " + ", ".join(missing))
+    return hard
+
+
 def diagram_count(raw: str) -> int:
     # Count diagram-bearing figures as units, then count standalone diagrams.
     count = 0
@@ -191,6 +289,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow-term", action="append", default=[], help="allow an exact matched term or work-file name; repeatable")
     parser.add_argument("--series", action="store_true", help="report numbers appearing in multiple files")
     parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--stage", choices=STAGES,
+                        help="require the stage's contracts section and, for as-is, hla and hld, its topology and "
+                             "coupling section, with the fields that stage must define")
     parser.add_argument("--min-diagrams", type=int, default=0)
     parser.add_argument("--max-words", type=int, default=0)
     parser.add_argument("--number-repeats", type=int, default=1,
