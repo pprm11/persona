@@ -61,6 +61,9 @@ Readers jump in from a link, a search hit or a retrieval system, and a retrieved
 - Write the whole artifact in one language, labels and captions included.
 - Date anything that can go stale ("as of 2026-03-01"). Use absolute ISO dates (YYYY-MM-DD) in dated records, in one format across the artifact. In living pages avoid "currently", "new" and "soon".
 - Put a source on every number and claim: a file and line, a link, a command, a ticket.
+- Every number names its measure, unit, window, base and moment: "52% of transfers in the 7 days to 2026-12-18, of 192 conversations, today; about 71% with all fixes". A bare "52%" lets two pages disagree without anyone noticing.
+- A fact shown on more than one page or section comes from one source (a facts file the build reads), never retyped. Retyped facts drift between pages, and review rounds stop converging.
+- Separate the source of a claim from its validation: where the fact came from, and what checked it.
 
 ## 2. Section and paragraph level
 

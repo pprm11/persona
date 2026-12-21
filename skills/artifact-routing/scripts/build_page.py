@@ -26,6 +26,7 @@ Standard library only.
 """
 import argparse
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -92,7 +93,9 @@ def main(argv=None):
     if not args.autolink:
         out_path.write_text(built, encoding="utf-8", newline="")
         print(f"built {out_path} ({len(built.encode('utf-8'))} bytes)")
-        return mermaid_gate(out_path, args.contrast)
+        gate = mermaid_gate(out_path, args.contrast)
+        stamp(out_path, {"mermaid": "fail" if gate else "pass"})
+        return gate
     prefixes = args.prefixes if args.prefixes else page_prefixes(built)
     with tempfile.TemporaryDirectory() as tmp:
         stage = pathlib.Path(tmp) / "stage.html"
@@ -106,7 +109,28 @@ def main(argv=None):
             return 1
         out_path.write_text(staged_out.read_text(encoding="utf-8"), encoding="utf-8", newline="")
     print(f"built {out_path} ({out_path.stat().st_size} bytes), autolink exit {code}")
-    return max(1 if code else 0, mermaid_gate(out_path, args.contrast))
+    gate = mermaid_gate(out_path, args.contrast)
+    stamp(out_path, {"autolink": "fail" if code else "pass", "mermaid": "fail" if gate else "pass"})
+    return max(1 if code else 0, gate)
+
+
+STAMP = re.compile(r'<meta name="reader-build" content="[^"]*">\n?')
+
+
+def stamp_text(text, results):
+    """Write the gate results into the page, so publish_check.py can refuse a page whose build failed."""
+    status = "pass" if all(v == "pass" for v in results.values()) else "fail"
+    meta = '<meta name="reader-build" content="gates=%s; %s">' % (
+        status, "; ".join(f"{k}={v}" for k, v in results.items()))
+    text = STAMP.sub("", text)
+    head = re.search(r"<head\b[^>]*>", text, re.I)
+    if head:
+        return text[:head.end()] + meta + text[head.end():]
+    return meta + "\n" + text
+
+
+def stamp(path, results):
+    path.write_text(stamp_text(path.read_text(encoding="utf-8"), results), encoding="utf-8", newline="")
 
 
 def mermaid_gate(path, contrast=False):

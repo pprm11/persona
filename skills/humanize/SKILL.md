@@ -9,7 +9,7 @@ The goal is a text a human reads without effort and trusts. Fooling a detector i
 
 ## Input
 
-- **The text.** Supplied in the skill argument or the message, or pointed to as a file. Without it, ask and stop. A calling skill may pass a bounded draft plus its immutable items (facts, numbers, links, IDs, paths, code). Never pull unrelated session history.
+- **The text.** Supplied in the skill argument or the message, or pointed to as a file. For a page a script generates, rewrite the source files the script reads, then rebuild; a rewrite of the built HTML is lost on the next build. Without it, ask and stop. A calling skill may pass a bounded draft plus its immutable items (facts, numbers, links, IDs, paths, code). Never pull unrelated session history.
 - **Instructions** (optional). Everything before a line containing only `---`, or a first line starting with `instructions:` or `rules:`. They override the defaults for this run. Meaning preservation changes only when the user says so explicitly. When a short opening line could be either an instruction or content, ask.
 
 ## The pass

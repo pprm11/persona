@@ -24,11 +24,13 @@ You write a lean source: content and page CSS, with the reader markers empty. `s
 ```bash
 python -I scripts/build_page.py page.html -o page.built.html --autolink
 python -I scripts/autolink.py page.built.html --check --internal-only
+python -I scripts/publish_check.py page.built.html
 ```
 
 4. Both tools read the ID grammar from `data-id-prefixes` on `<main>`. Pass `--prefixes` only to override it. Rebuilding a built page is safe, because anything between the markers is replaced.
 5. Run `privacy_scan.py` on the built file, the type checklist and the gates in `quality-gates.md`.
 6. Run the checks at the end of this file, then publish the built file. Never publish the lean source.
+7. A script that builds several pages calls these commands with their exit codes intact: `set -euo pipefail` in shell, `check=True` in Python, no `| tail` or `|| true` after a gate. `scripts/check_build_script.py build.sh` checks this. `build_page.py` writes `<meta name="reader-build" content="gates=...">` into the built page; `publish_check.py` refuses a page without it or with `gates=fail`.
 
 After a change to `reader.js` or `reader.css`, rebuild every page that uses them, `shell.html` included.
 
