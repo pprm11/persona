@@ -24,6 +24,8 @@ One row per finding: **Id · Gate · Severity · Where · What · Evidence · Sm
 | Evidence | the quote, the command and its output, the source |
 | Smallest fix | the least change that removes the finding |
 
+Fit the criterion to the genre before reviewing. An engineering page may cite repository paths, pull requests, branches and commits. No genre carries who decided or approved, votes, review rounds, model names, work-file names or internal codes used as labels. A business rule comes only from its authority (the owner of the rule, a contract, a regulation); when sources conflict, the page states an interim rule as interim and the conflict becomes a question to that authority. Every open item names an owner (or "to be decided") and a close criterion.
+
 A conflict with an owner decision is never a fix. It becomes a question for the owner. Each reviewer closes with **Checked and passes**: what was examined and held. Without it, nobody knows what was covered.
 
 ## Pass rule
