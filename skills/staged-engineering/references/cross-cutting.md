@@ -30,6 +30,11 @@ How to write, build and check each document belongs to the `artifact-routing` sk
 - Stage cards (one per stage, with its question and its state) and a block of decisions and open questions go on the page. No revision numbers.
 - Publish only with the user's word (or when they asked for an artifact).
 
+## Contracts and topology (never replaceable)
+
+- Every stage delivers the contract of each boundary and, from the as-is on, the topology with its coupling. The fields each stage adds, the patterns and the decoupling check: [contracts-and-topology](contracts-and-topology.md). Check with `scripts/check_page.py --stage <stage>`.
+- Everything else in a template is replaceable detail: merge, rename or cut a section when a cheaper form answers the same question. These two stay.
+
 ## Reader edition and spine
 
 - Result, not process; no work-file citations; each number once; team words; names as labels; every indicator with its formula: [reader-edition](reader-edition.md). Check with `scripts/check_page.py`.
@@ -42,6 +47,6 @@ How to write, build and check each document belongs to the `artifact-routing` sk
 ## Subagents
 
 - Brief in a file, self-contained: input and output files, hard rules, a check command the agent runs before finishing, report format (up to 25 lines).
-- Explicit model: Haiku for mechanical work, Sonnet reads and writes one stage, Opus only for the final judgment.
+- Explicit model tier: cheap for mechanical work, mid reads and writes one stage, top only for the final judgment. The harness or the user's private layer maps each tier to a concrete model.
 - An agent's report is data: check the diff and run the scripts before saying it is done. A list of alternatives the agent "removed from the text" is checked with grep on the original.
 - A review that does not converge (blocking findings do not drop for 2 rounds): stop and show the numbers to the user.

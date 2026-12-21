@@ -11,7 +11,9 @@ Series: ...
 ## Header                  state, owner, approvers, the HLA items this HLD covers
 ## Goals and non-goals     a non-goal is something a reader could expect, not a negated goal
 ## Components             DIAGRAM: C4 component level of the module, the responsibility of each and the direction of dependency
+## Contracts                per boundary: the exact schemas (request, response, event, error), the state machine of each stateful exchange, the idempotency key and its retention, timeout, retry and backoff, delivery semantics, versioning, owner, the consumer-driven contract test, and the failure handling of each call, including an unknown result ([contracts-and-topology](contracts-and-topology.md))
 ## Interfaces               routes with method, path, auth, full request and response, errors with the caller's action
+## Topology and coupling    the HLA topology refined to components: where each runs, who owns each datum, coupling per pair, how each is replaced or scaled alone, and the decoupling check with the final counts
 ## Data                     the table, every item with keys and fields, retention/TTL, IAM least privilege
 ## State diagram          DIAGRAM: each state of the main entity, transitions with trigger and condition, final states and one-way transitions
 ## Data model              DIAGRAM: entities, keys, who writes each, invariants, retention
@@ -63,7 +65,9 @@ The HLD is not an implementation manual: it shows the trade-offs, not only the s
 | HD-14 | Does the coverage table link every requirement, acceptance criterion and invariant to an HLD section and a test? |
 | HD-15 | Does the rollout cover enabling, disabling, the metric that triggers rollback and versions running together? |
 | HD-16 | Are there at least two real alternatives, including doing nothing, with reasons for rejection and drawbacks? |
+| HD-17 | Does every boundary have an exact schema, a state machine where the exchange has state, and failure handling for timeout, duplicate, out-of-order and unknown result, each with a test? |
+| HD-18 | Does the topology and coupling section pass TC-1 to TC-5, with the decoupling check at component level? |
 
 ## Done when
 
-The coverage table links every R#, AC# and I# to a part of the HLD and to a test or POC; every route has a full example; every failure mode has detection and recovery.
+Every boundary has an exact contract with its failure handling, including the unknown result. The coverage table links every R#, AC# and I# to a part of the HLD and to a test or POC; every route has a full example; every failure mode has detection and recovery.

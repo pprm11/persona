@@ -22,6 +22,8 @@ Your job is adversarial: find where the design is WRONG, not where the text is u
 - A missing failure mode, race, security hole, privacy leak, or operational trap with real impact.
 - An internal contradiction between stages that changes behaviour.
 - A test or POC that cannot fail, or does not prove what it claims.
+- A boundary without a contract, or a contract that breaks under timeout, duplicate, out-of-order delivery or an unknown result: name the boundary, the missing field (errors, idempotency key, timeout, retry and backoff, delivery semantics, auth, versioning, owner, test) and the event order that breaks it. Use checks CT-1 to CT-9 of `references/contracts-and-topology.md` in every area.
+- A hidden coupling: shared data between owners, a synchronous chain that makes parts fail together, or a part that cannot be replaced or scaled without changing others. Fill the decoupling check (component, what breaks if replaced, how many others change) and apply TC-1 to TC-5.
 
 Prefer executable evidence: write and run small scripts or tests under R/correctness/<your-area>/ (install packages into that folder if you need them). Do not edit the series, the POC folder or any repository.
 
