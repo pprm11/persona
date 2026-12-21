@@ -158,6 +158,10 @@ class RealRenderTest(unittest.TestCase):
         source = '%%{init: {"theme": "base", "themeCSS": ".nodeLabel { opacity: 0.2; }"}}%%\nflowchart LR\nA["x"]'
         self.assertTrue(self.run_one(source))
 
+    def test_invisible_label_fails_contrast(self):
+        source = '%%{init: {"theme": "base", "themeCSS": ".nodeLabel { opacity: 0; }"}}%%\nflowchart LR\nA["x"]'
+        self.assertTrue(self.run_one(source))
+
     def test_labels_with_markup_characters_come_back(self):
         source = '%%{init: {"theme": "base"}}%%\nsequenceDiagram\nA->>B: a </script> & b'
         self.assertEqual([str(f) for f in self.run_one(source)], [])

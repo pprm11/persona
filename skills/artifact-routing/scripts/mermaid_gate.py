@@ -13,7 +13,8 @@ import sys
 import textwrap
 from collections import defaultdict
 
-PRE = re.compile(r"<pre\b[^>]*\bclass\s*=\s*\"[^\"]*\bmermaid\b[^\"]*\"[^>]*>(.*?)</pre\s*>", re.S | re.I)
+PRE = re.compile(r"""<pre\b[^>]*\bclass\s*=\s*(?:"[^"]*\bmermaid\b[^"]*"|'[^']*\bmermaid\b[^']*')[^>]*>(.*?)</pre\s*>""",
+                 re.S | re.I)
 FENCE = re.compile(r"```mermaid\n(.*?)```", re.S)
 
 MAX_NODES = 14
@@ -47,7 +48,10 @@ KINDS = re.compile(r"(?:flowchart(?:-elk)?|graph|sequenceDiagram|classDiagram(?:
 HEX = r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])"
 FRONT_MATTER = re.compile(r"\A\s*---[ \t]*\n(.*?)\n[ \t]*---[ \t]*\n", re.S)
 # themes that draw dark text on light shapes, so the figure does not follow a dark host
-LIGHT_THEME = re.compile(r"[\"']?\btheme\b[\"']?\s*:\s*[\"']?(?:base|neutral|default|forest)\b")
+THEME = re.compile(r"[\"']?\btheme\b[\"']?\s*:\s*[\"']?([\w-]+)")
+# config.theme of the front matter, as a nested block or an inline map
+FRONT_THEME = re.compile(r"^config\s*:(?:[^\n]*\n(?:[ \t]+[^\n]*\n)*?[ \t]+|[ \t]*\{[^\n]*?)theme\s*:\s*[\"']?([\w-]+)", re.M)
+LIGHT_THEMES = ("base", "neutral", "default", "forest")
 INIT_BLOCK = re.compile(r"%%\{\s*init(?:ialize)?\s*:(.*?)\}%%", re.S | re.I)
 
 
@@ -210,6 +214,15 @@ def first_line(src):
     return next((line.strip() for line in src.splitlines() if line.strip() and not line.strip().startswith("%%")), "")
 
 
+def theme_of(body):
+    """The theme the figure fixes: an init directive wins over front matter. None when it fixes none."""
+    named = [t for d in INIT_BLOCK.findall(body) for t in THEME.findall(d)]
+    if not named:
+        front = FRONT_MATTER.match(textwrap.dedent(body).strip() + "\n")
+        named = FRONT_THEME.findall(front.group(1) + "\n") if front else []
+    return named[-1] if named else None
+
+
 def theme_variable(values, key):
     m = re.search(r"(?:[\"']" + key + r"[\"']|\b" + key + r"\b)\s*:\s*[\"']([^\"']+)[\"']", values)
     return m.group(1) if m else None
@@ -240,11 +253,14 @@ def low_contrast(foreground, background):
 def color_findings(n, body, kind, values):
     """Text and background pairs that the source itself declares."""
     pairs = []
+    styles = {}
     for keyword, name, style in re.findall(r"^\s*(classDef|style)\s+(\S+)\s+(.+)$", body, re.M):
-        fill = re.search(r"(?:^|,)\s*fill\s*:\s*(" + HEX + ")", style)
-        color = re.search(r"(?:^|,)\s*color\s*:\s*(" + HEX + ")", style)
-        if fill and color:
-            pairs.append((f"{keyword} {name}", color.group(1), fill.group(1)))
+        for key, value in re.findall(r"(?:^|,)\s*(fill|color)\s*:\s*([^,;\s]+)", style):
+            styles.setdefault(f"{keyword} {name}", {})[key] = value  # the last declaration wins
+    for name, style in styles.items():
+        fill, color = style.get("fill", ""), style.get("color", "")
+        if re.fullmatch(HEX, fill) and re.fullmatch(HEX, color):
+            pairs.append((name, color, fill))
     text, back = theme_variable(values, "textColor"), theme_variable(values, "edgeLabelBackground")
     # only state diagrams paint their labels with textColor; flowchart edge labels use another variable
     if kind.startswith("statediagram") and text and back and re.fullmatch(HEX, text) and re.fullmatch(HEX, back):
@@ -271,8 +287,7 @@ def check_block(n, src, caption):
     if not caption:
         found.append(Finding(n, "block", "no caption line before the figure: <p><strong>Figure: Title.</strong> ...</p>"))
     directives = INIT_BLOCK.findall(body)
-    front = FRONT_MATTER.match(textwrap.dedent(body).strip() + "\n")
-    if not LIGHT_THEME.search("\n".join(directives + ([front.group(1)] if front else []))):
+    if theme_of(body) not in LIGHT_THEMES:
         found.append(Finding(n, "block", 'no light theme: start with %%{init: {"theme": "base"}}%%, '
                                          "or a dark host draws near-white text on the light canvas"))
     variables = re.search(r"[\"']?themeVariables[\"']?\s*:\s*\{([^{}]*)\}", "\n".join(directives))

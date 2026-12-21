@@ -136,6 +136,20 @@ class MermaidGateTest(unittest.TestCase):
                                   capture_output=True, text=True)
             self.assertEqual((done.returncode, done.stderr), (0, ""))
 
+    def test_single_quoted_class_is_still_a_figure(self):
+        html = page('A --> end').replace('class="mermaid"', "class='mermaid'")
+        self.assertTrue(any("reserved" in t for t in blocking(gate.check(html))))
+
+    def test_theme_words_in_a_title_are_not_a_theme(self):
+        src = '---\ntitle: "theme: base"\n---\nsequenceDiagram\naccTitle: T\naccDescr: D\nA->>B: hi'
+        self.assertTrue(blocking(gate.check_block(1, src, 'caption')))
+        dark = '---\nconfig:\n  theme: base\n---\n%%{init: {"theme": "dark"}}%%\nsequenceDiagram\nA->>B: hi'
+        self.assertTrue(any('light theme' in t for t in blocking(gate.check_block(1, dark, 'caption'))))
+
+    def test_the_last_style_declaration_wins(self):
+        style = 'A --> B\nstyle A fill:#ffffff,color:#ffffff\nstyle A color:#000000'
+        self.assertEqual(blocking(gate.check(page(style))), [])
+
     def test_main_exit_code(self):
         with tempfile.TemporaryDirectory() as tmp:
             good, bad = Path(tmp) / "good.html", Path(tmp) / "bad.html"

@@ -78,7 +78,7 @@ function measure(box) {
     const css = getComputedStyle(owner);
     const fg = rgba(owner.namespaceURI === "http://www.w3.org/2000/svg" ? css.fill : css.color);
     const alpha = fg ? fg[3] * opacity(owner) : 0;
-    if (!alpha) continue;
+    if (!fg) continue;  // a transparent label still counts: it reads at 1:1
     // a sequence number sits on a circle drawn by a marker, which hit testing cannot see
     const marker = owner.closest(".sequenceNumber") && box.querySelector('marker[id$="sequencenumber"] circle');
     const bg = marker ? (rgba(getComputedStyle(marker).fill) || [255, 255, 255]).slice(0, 3) : behind(owner, r.left + r.width / 2, r.top + r.height / 2);
