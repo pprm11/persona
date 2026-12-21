@@ -4,9 +4,9 @@ A stage closes only when it passes all three. They are different questions, with
 
 | Gate | Question | Reviewer | Evidence that counts |
 |---|---|---|---|
-| **Well written** | Can a cold reader understand, check and decide without asking? | Sonnet applying the `artifact-routing` writing rules + a cold reader (another agent, no context) | The cold reader's answers to the stage checklist; `preserve.py`; traceability; a source on every number |
-| **Correct** | Does it do what it must, including when something goes wrong? | Adversarial Opus per area + a second opinion from another model (Codex) | Counterexample, script that explores interleavings, recomputation, POC with a negative control, official documentation with URL and date |
-| **Optimized** | Is it the simplest and cheapest way to give the same guarantees, including swapping the technology or removing the piece? | Opus "what can be removed, merged or made cheaper" + a measurement script | Before and after numbers (cost, calls per message, latency per hop, nodes, tests), the simpler alternative tested and why it loses |
+| **Well written** | Can a cold reader understand, check and decide without asking? | A mid-tier advisor applying the `artifact-routing` writing rules + a cold reader (another advisor, no context) | The cold reader's answers to the stage checklist; `preserve.py`; traceability; a source on every number |
+| **Correct** | Does it do what it must, including when something goes wrong? | An adversarial top-tier advisor per area + a second opinion from another provider or harness | Counterexample, script that explores interleavings, recomputation, POC with a negative control, official documentation with URL and date |
+| **Optimized** | Is it the simplest and cheapest way to give the same guarantees, including swapping the technology or removing the piece? | A top-tier advisor asking "what can be removed, merged or made cheaper" + a measurement script | Before and after numbers (cost, calls per message, latency per hop, nodes, tests), the simpler alternative tested and why it loses |
 
 The three gates apply to everything, and two outputs are checked in all three without exception: the contract at every boundary and the topology with its coupling ([contracts-and-topology](contracts-and-topology.md)). Well written: a cold reader can state, for any boundary, its operation, errors, idempotency, timeout and owner. Correct: each contract holds under timeout, duplicate, out-of-order delivery and an unknown result. Optimized: each coupling is the weakest that meets the requirement, and the decoupling check shows which parts change when one is replaced. Every other section of a template is replaceable when a cheaper form gives the same guarantee; these two are not.
 
@@ -61,9 +61,9 @@ At series end, the coherence reviewer follows the upstream items through all app
 
 The advisors below form the stage council. Its size, its models and the spread across providers come from `scripts/council_size.py`; majority counting and the re-check are in [council](council.md). At a small tier, merge lenses into fewer advisors instead of dropping a gate.
 
-- Well written: one Sonnet applies the `artifact-routing` writing rules and `preserve.py`; another agent, with no context, answers the stage checklist (questions a cold reader must answer) from the document alone.
-- Correct: one Opus per area with `correctness-brief.md` (algorithms and concurrency; architecture, limits and cost; requirements against the as-is; evidence and POCs) and one Codex with the same scope, without seeing the other findings.
-- Optimized: one Opus with the question "what can be removed, merged, moved to another technology or made cheaper while keeping every R#, AC and invariant", starting with the question most expensive to get wrong: does this piece need to exist? With a measurement script (cost per line, DynamoDB calls and capacity units per path, hops and latency, test suite time).
+- Well written: one mid-tier advisor applies the `artifact-routing` writing rules and `preserve.py`; another agent, with no context, answers the stage checklist (questions a cold reader must answer) from the document alone.
+- Correct: one top-tier advisor per area with `correctness-brief.md` (algorithms and concurrency; architecture, limits and cost; requirements against the as-is; evidence and POCs) and one advisor from another provider or harness with the same scope, without seeing the other findings.
+- Optimized: one top-tier advisor with the question "what can be removed, merged, moved to another technology or made cheaper while keeping every R#, AC and invariant", starting with the question most expensive to get wrong: does this piece need to exist? With a measurement script (cost per line, DynamoDB calls and capacity units per path, hops and latency, test suite time).
 - The three run in parallel; the findings are merged into one table; fixes per stage; a new round only on the areas touched.
 
 ## Standalone stage review procedure

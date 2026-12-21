@@ -47,6 +47,6 @@ How to write, build and check each document belongs to the `artifact-routing` sk
 ## Subagents
 
 - Brief in a file, self-contained: input and output files, hard rules, a check command the agent runs before finishing, report format (up to 25 lines).
-- Explicit model: Haiku for mechanical work, Sonnet reads and writes one stage, Opus only for the final judgment.
+- Explicit model tier: cheap for mechanical work, mid reads and writes one stage, top only for the final judgment. The harness or the user's private layer maps each tier to a concrete model.
 - An agent's report is data: check the diff and run the scripts before saying it is done. A list of alternatives the agent "removed from the text" is checked with grep on the original.
 - A review that does not converge (blocking findings do not drop for 2 rounds): stop and show the numbers to the user.

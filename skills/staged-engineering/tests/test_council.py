@@ -127,6 +127,13 @@ class DocsTests(unittest.TestCase):
         for term in ["quota_command", "majority", "read-only", "re-check", "default"]:
             self.assertIn(term, council, term)
 
+    def test_skill_docs_name_tiers_not_models(self):
+        for path in [self.ROOT / "SKILL.md", *sorted((self.ROOT / "references").glob("*.md"))]:
+            text = path.read_text(encoding="utf-8")
+            for model in ["Sonnet", "Opus", "Haiku", "Codex", "Claude", "GPT"]:
+                with self.subTest(file=path.name, model=model):
+                    self.assertNotIn(model, text)
+
 
 if __name__ == "__main__":
     unittest.main()
