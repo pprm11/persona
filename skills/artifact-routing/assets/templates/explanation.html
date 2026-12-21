@@ -164,7 +164,7 @@ footer.pagefoot { border-top: 1px solid var(--line); margin-top: 56px; padding-t
 <p>Your scheduler calls <code>driftwood run</code> every minute <code>[SAMPLE]</code>. Each call asks two questions about every configured file. If the Live log is above <code>max_size</code> the Size trigger fires. If the <code>schedule</code> time is reached the Time trigger fires. Either one rotates the file, and the first to fire wins because rotation resets both.</p>
 <p><strong>Figure: Rotation decision.</strong> Follow the arrows from the scheduler call to the end of a run; both diamonds lead to the same Rotation (Legend: rounded blue is outside Driftwood, amber diamond is a trigger check, green rectangle is an action, dashed grey is no action).</p>
 <div class="diagram"><pre class="mermaid">
-%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%
 flowchart TB
 accTitle: Rotation decision in one run
 accDescr: The scheduler calls driftwood run. If the file is above max_size or the schedule time is reached, Driftwood rotates it, compresses the Generation unless compress is none, then deletes Generations beyond keep. Otherwise the file is left as it is.
@@ -203,7 +203,7 @@ classDef idle fill:#dfe3ea,stroke:#5a6475,color:#111111,stroke-width:2px,stroke-
 216.0 GB 200.0 MB</code></pre>
 <p>The same 2.5 MB/s burst under the size rule looks like this over time. The overshoot is one check interval of writes, so it does not depend on the schedule.</p>
 <p><strong>Figure: A Burst under the Size trigger.</strong> Read top to bottom; the rotation happens at the first check after the file crosses the limit (Legend: solid arrow is a call, dashed arrow is a reply).</p>
-<div class="diagram"><pre class="mermaid">
+<div class="diagram"><pre class="mermaid">%%{init: {"theme": "base"}}%%
 sequenceDiagram
 autonumber
 accTitle: A write burst handled by the size trigger

@@ -257,7 +257,7 @@ driftwood run --verbose</code></pre>
 <p>The figure shows what changed. The new <code>app.log</code> is empty, and the 81KB of lines now sit in Generation 1.</p>
 <p><strong>Figure: The Sandbox before and after the run.</strong> Read left to right: the big log and the config go into the run, and an empty log and Generation 1 come out. (Legend: blue rectangle is a file you had, green rectangle is a file the run created, yellow rounded box is the command, dashed gray box is the config.)</p>
 <div class="diagram" id="fig-run" data-caption="The Sandbox before and after the run">
-<pre class="mermaid">%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%
+<pre class="mermaid">%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%
 flowchart LR
 accTitle: The Sandbox before and after the run
 accDescr: The 81KB app.log and the config driftwood.toml go into driftwood run. The run produces a new empty app.log and Generation 1, app.log.1.gz.

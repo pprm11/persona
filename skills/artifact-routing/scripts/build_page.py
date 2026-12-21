@@ -11,14 +11,17 @@ marker pairs where the reader goes:
     // /reader.js              (inside the page <script>)
 
 Usage:
-    python -I build_page.py SRC.html -o OUT.html [--autolink] [--prefixes R Q ADR-]
+    python -I build_page.py SRC.html -o OUT.html [--autolink] [--prefixes R Q ADR-] [--contrast]
 
 The script copies assets/reader/reader.css and reader.js between the markers
 (anything already between them is replaced, so a built or shell page rebuilds
 cleanly). With --autolink it then runs autolink.py on the result. When
 --prefixes is absent, the prefixes come from the data-id-prefixes attribute of
-the page, so the build and the reader agree. Exit code: 0 on success, 1 on a
-missing marker or a failed autolink run, 2 on a usage error.
+the page, so the build and the reader agree. Mermaid figures pass mermaid_gate.py
+and, when a browser and mermaid.min.js are there, are parsed by mermaid_render.py.
+--contrast also measures label contrast and requires that check to run.
+Exit code: 0 on success, 1 on a missing marker, a failed autolink run or a broken
+figure, 2 on a usage error.
 Standard library only.
 """
 import argparse
@@ -76,6 +79,7 @@ def main(argv=None):
     ap.add_argument("-o", "--output", required=True)
     ap.add_argument("--autolink", action="store_true", help="run autolink.py on the built page")
     ap.add_argument("--prefixes", nargs="+", help="ID prefixes for autolink (default: data-id-prefixes of the page)")
+    ap.add_argument("--contrast", action="store_true", help="measure rendered label contrast (needs a browser)")
     args = ap.parse_args(argv)
     src_path = pathlib.Path(args.source)
     out_path = pathlib.Path(args.output)
@@ -88,7 +92,7 @@ def main(argv=None):
     if not args.autolink:
         out_path.write_text(built, encoding="utf-8", newline="")
         print(f"built {out_path} ({len(built.encode('utf-8'))} bytes)")
-        return mermaid_gate(out_path)
+        return mermaid_gate(out_path, args.contrast)
     prefixes = args.prefixes if args.prefixes else page_prefixes(built)
     with tempfile.TemporaryDirectory() as tmp:
         stage = pathlib.Path(tmp) / "stage.html"
@@ -102,21 +106,30 @@ def main(argv=None):
             return 1
         out_path.write_text(staged_out.read_text(encoding="utf-8"), encoding="utf-8", newline="")
     print(f"built {out_path} ({out_path.stat().st_size} bytes), autolink exit {code}")
-    return max(1 if code else 0, mermaid_gate(out_path))
+    return max(1 if code else 0, mermaid_gate(out_path, args.contrast))
 
 
-def mermaid_gate(path):
-    """Run scripts/mermaid_gate.py on the built page: 1 when a figure breaks a limit of references/diagrams.md."""
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+def mermaid_gate(path, contrast=False):
+    """Check the figures of the built page, statically and then in mermaid: 1 when one is broken."""
     import mermaid_gate as gate
-    found = gate.check(path.read_text(encoding="utf-8"), str(path))
+    import mermaid_render as render
+    text = path.read_text(encoding="utf-8")
+    found = gate.check(text, str(path))
+    try:
+        rendered, skipped = render.check(text, str(path), contrast_check=contrast)
+    except render.RenderError as e:
+        rendered, skipped = [gate.Finding(0, "block", f"parse check failed to run: {e}")], None
+    found += rendered
     for f in found:
         print(f"mermaid: {f}", file=sys.stderr)
-    if any(f.level == "block" for f in found):
-        print("error: mermaid figures break the limits in references/diagrams.md; the page is written but not ready",
+    if skipped:
+        print(f"mermaid: parse check NOT run, {skipped}; see references/diagrams.md", file=sys.stderr)
+    if any(f.level == "block" for f in found) or (contrast and skipped):
+        print("error: mermaid figures are not verified against references/diagrams.md; the page is written but not ready",
               file=sys.stderr)
         return 1
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -148,7 +148,7 @@ Use when a page has three or more parts the reader may enter at different points
 
 ## Scripts
 
-Run from the skill folder. Python 3 with the standard library only. Mermaid checks need Node.
+Run from the skill folder. Python 3 with the standard library only. `check.mjs` needs Node; `mermaid_render.py` needs a Chromium browser and `mermaid.min.js`.
 
 | Script | Does | Command |
 |---|---|---|
@@ -157,6 +157,7 @@ Run from the skill folder. Python 3 with the standard library only. Mermaid chec
 | `scripts/permalinks.py` | Turns `` `path:lines` `` in Markdown into GitHub permalinks at one commit. Reports paths missing from the tree, lines past the end and cited lines that differ from the checkout. `--check` only reports, `--show` prints the cited lines | `python -I scripts/permalinks.py --repo-dir <repo> --sha <commit> --github <owner/repo> [--check] [--show] FILE.md ...` |
 | `scripts/svg_gate.py` | Reads an HTML page and estimates the width of every `<text>` in hand-written `<svg>` figures. Lists each label that runs past its box or the viewBox. Exit 1 if any | `python -I scripts/svg_gate.py PAGE.html` |
 | `scripts/mermaid/check.mjs` | Parses every mermaid block of one or more files, fenced Markdown or `<pre class="mermaid">` in HTML. Prints `N/M parse OK` and the failing block numbers; a file with zero blocks gives a warning | `cd scripts/mermaid && npm install` once, then `node check.mjs FILE ...` |
+| `scripts/mermaid_render.py` | Parses every figure with Mermaid in a headless browser and measures label contrast (4.5:1) under a dark host theme | `MERMAID_JS=.../mermaid.min.js python -I scripts/mermaid_render.py PAGE.html` |
 | `scripts/mermaid/extract.py` | Writes `diagrams.json` with every mermaid block of the given files (Markdown or HTML), for measuring. A file with zero blocks gives a warning | `python -I scripts/mermaid/extract.py FILE ...` |
 | `scripts/mermaid/measure.html`, `search.js` | In a browser, `await measure({tight: true})` returns id, width and height per block. `await best(1000, 1300)` picks the best direction per flowchart for a column width and height | `python -m http.server` in `scripts/mermaid`, open `measure.html`, run in the console |
 

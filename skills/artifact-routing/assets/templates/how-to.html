@@ -156,7 +156,7 @@ footer.pagefoot { border-top: 1px solid var(--line); margin-top: 56px; padding-t
 <h2 id="which-path">Which path applies</h2>
 <p>Start at the top. If you already have a <code>driftwood.toml</code>, skip to the check.</p>
 <p><strong>Figure: Which steps apply to you.</strong> Follow the arrows from the first box to the end. Legend: a diamond is a question about your folder, a rounded box is an action, a dashed box is where a failure leads.</p>
-<div class="diagram" id="fig-path"><pre class="mermaid">%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%
+<div class="diagram" id="fig-path"><pre class="mermaid">%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%
 flowchart TB
 accTitle: Which steps apply to you
 accDescr: A folder with no driftwood.toml goes through init and edit, then check, run, schedule and verify. A folder that has the file goes straight to check. A failed check leads to the failure table.
