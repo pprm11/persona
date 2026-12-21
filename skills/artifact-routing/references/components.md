@@ -148,7 +148,7 @@ Use when a page has three or more parts the reader may enter at different points
 
 ## Scripts
 
-Run from the skill folder. Python 3 with the standard library only. Mermaid checks need Node.
+Run from the skill folder. Python 3 with the standard library only. `check.mjs` needs Node; `mermaid_render.py` needs a Chromium browser and `mermaid.min.js`.
 
 | Script | Does | Command |
 |---|---|---|

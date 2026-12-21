@@ -10,12 +10,10 @@ SPEC = importlib.util.spec_from_file_location("mermaid_gate", SCRIPTS / "mermaid
 gate = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gate)
 
-INIT = '%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%'
+INIT = '%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%'
 CLASSES = ("classDef lead fill:#222222,stroke:#222222,color:#ffffff\n"
            "classDef team fill:#eeeeee,stroke:#666666,color:#222222\n")
 BASE = '%%{init: {"theme": "base"}}%%'
-EXPLICIT = ('%%{init: {"themeVariables": {"textColor": "#0A0A0A", "nodeTextColor": "#0A0A0A", '
-            '"primaryTextColor": "#0A0A0A", "edgeLabelBackground": "#FBF9F6"}}}%%')
 
 
 def page(body, caption="<p><strong>Figure: Teams.</strong> Legend: dark box is a lead, light box a team.</p>"):
@@ -28,25 +26,24 @@ def blocking(found):
 
 
 class MermaidGateTest(unittest.TestCase):
-    def test_edge_labels_need_theme_base_or_all_text_colors(self):
-        old = '%%{init: {"themeVariables": {"textColor": "#0A0A0A", "edgeLabelBackground": "#FBF9F6"}}}%%'
-        for edge in ('A -- yes --> B', 'A -->|yes| B'):
-            self.assertTrue(any('theme' in t and 'base' in t for t in blocking(gate.check(page(edge).replace(INIT, old)))))
-            self.assertTrue(any('base' in t for t in blocking(gate.check(page(edge).replace(INIT, '')))))
-            for good in (BASE, EXPLICIT):
-                self.assertFalse(blocking(gate.check(page(edge).replace(INIT, good))))
-        self.assertFalse(blocking(gate.check(page('A --> B').replace(INIT, ''))))
+    def test_every_figure_sets_a_light_theme(self):
+        old = '%%{init: {"themeVariables": {"textColor": "#0A0A0A", "nodeTextColor": "#0A0A0A", "primaryTextColor": "#0A0A0A", "edgeLabelBackground": "#FBF9F6"}}}%%'
+        for body in ('A --> B', 'A -->|yes| B'):
+            for bad in (old, '', '%%{init: {"theme": "dark"}}%%'):
+                self.assertTrue(any('light theme' in t for t in blocking(gate.check(page(body).replace(INIT, bad)))), bad)
+            self.assertFalse(blocking(gate.check(page(body).replace(INIT, BASE))))
+        for source in ('sequenceDiagram\nA->>B: hi', 'pie\n"a": 1', 'stateDiagram-v2\nA --> B: ready'):
+            self.assertTrue(blocking(gate.check_block(1, source, 'caption')), source)
 
-    def test_state_and_sequence_labels(self):
-        state = '\nstateDiagram-v2\naccTitle: State\naccDescr: State\nA --> B: ready'
-        self.assertTrue(any('transitionLabelColor' in t for t in blocking(gate.check_block(1, EXPLICIT + state, 'caption'))))
-        explicit = EXPLICIT.replace('"textColor"', '"transitionLabelColor": "#0A0A0A", "textColor"')
-        self.assertFalse(blocking(gate.check_block(1, explicit + state, 'caption')))
-        self.assertFalse(blocking(gate.check_block(1, BASE + state, 'caption')))
-        sequence = 'sequenceDiagram\naccTitle: T\naccDescr: D\nA->>B: hello'
-        for init in ('', EXPLICIT + '\n'):
-            self.assertTrue(any('base' in t for t in blocking(gate.check_block(1, init + sequence, 'caption'))))
-        self.assertFalse(blocking(gate.check_block(1, BASE + '\n' + sequence, 'caption')))
+    def test_theme_may_come_from_front_matter_or_initialize(self):
+        for head in ('%%{initialize: {"theme": "neutral"}}%%\n', "%%{init: {'theme':'default'}}%%\n",
+                     '---\nconfig:\n  theme: base\n---\n', '--- \nconfig:\n  theme: "neutral"\n---\n'):
+            src = head + 'sequenceDiagram\naccTitle: T\naccDescr: D\nA->>B: hi'
+            self.assertEqual(blocking(gate.check_block(1, src, 'caption')), [], head)
+
+    def test_class_diagram_with_a_class_named_graph_is_not_a_flowchart(self):
+        src = BASE + '\nclassDiagram\naccTitle: T\naccDescr: D\nclass end\n  graph : +run()'
+        self.assertEqual(blocking(gate.check_block(1, src, 'caption')), [])
 
     def test_accessibility_before_type_blocks(self):
         src = INIT + '\naccTitle: Title\naccDescr: Description\nflowchart LR\nA --> B'
@@ -54,17 +51,26 @@ class MermaidGateTest(unittest.TestCase):
         self.assertTrue(any('first line must be the diagram type' in t for t in texts), texts)
 
     def test_type_line_may_follow_front_matter_init_and_comments(self):
-        for head in ('---\ntitle: T\n---\n', '%% a comment\n\n', INIT + '\n%% note\n'):
-            src = head + 'flowchart LR\naccTitle: T\naccDescr: D\nA --> B'
+        for head in ('---\ntitle: T\n---\n', '%% a comment\n\n', '%% note\n'):
+            src = head + BASE + '\nflowchart LR\naccTitle: T\naccDescr: D\nA --> B'
             self.assertFalse(blocking(gate.check_block(1, src, 'caption')), head)
-        self.assertFalse(blocking(gate.check_block(1, 'erDiagram\naccTitle: T\naccDescr: D\nA ||--o{ B : has', 'caption')))
+        self.assertFalse(blocking(gate.check_block(1, BASE + '\nerDiagram\naccTitle: T\naccDescr: D\nA ||--o{ B : has', 'caption')))
         self.assertTrue(blocking(gate.check_block(1, 'A --> B', 'caption')))
 
     def test_low_contrast_colors_block(self):
         html = page('A["CEO"]:::lead --> B["Team"]:::team').replace("color:#222222", "color:#dddddd")
         self.assertTrue(any("classDef team" in t and "4.5" in t for t in blocking(gate.check(html))))
+        style = 'A["CEO"]:::lead --> B["Team"]:::team\nstyle A fill:#ffffff,color:#eeeeee'
+        self.assertTrue(any("style A" in t for t in blocking(gate.check(page(style)))))
         pale = '%%{init: {"theme": "base", "themeVariables": {"textColor": "#eeeeee", "edgeLabelBackground": "#FBF9F6"}}}%%'
-        self.assertTrue(any("edge label" in t and "4.5" in t for t in blocking(gate.check(page('A -->|yes| B').replace(INIT, pale)))))
+        state = pale + '\nstateDiagram-v2\naccTitle: T\naccDescr: D\nA --> B: ready'
+        self.assertTrue(any("transition label" in t for t in blocking(gate.check_block(1, state, 'caption'))))
+        self.assertFalse(blocking(gate.check(page('A -->|yes| B').replace(INIT, pale))))  # flowcharts ignore textColor there
+
+    def test_reader_draws_diagrams_on_a_light_canvas(self):
+        css = (SCRIPTS.parent / "assets" / "reader" / "reader.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.diagram pre\.mermaid \{[^}]*background: #FFFFFF")
+        self.assertRegex(css, r"#viewer \.vinner \{[^}]*background: #FFFFFF")
 
     def test_shipped_templates_pass(self):
         for path in sorted((SCRIPTS.parent / "assets" / "templates").glob("*.html")):
@@ -100,7 +106,7 @@ class MermaidGateTest(unittest.TestCase):
         self.assertEqual(sorted(fc["edges"]), [("A", "D"), ("B", "D"), ("C", "D"), ("R", "A"), ("R", "B"), ("R", "C")])
 
     def test_font_family_in_init_warns(self):
-        html = page('A["CEO"]:::lead --> B["Team"]:::team').replace('{"flowchart"', '{"themeVariables": {"fontFamily": "Geist"}, "flowchart"')
+        html = page('A["CEO"]:::lead --> B["Team"]:::team').replace('"flowchart":', '"themeVariables": {"fontFamily": "Geist"}, "flowchart":')
         self.assertTrue(any("fontFamily" in f.text and f.level == "warn" for f in gate.check(html)))
 
     def test_reader_lets_labels_overflow_and_sets_no_label_font(self):

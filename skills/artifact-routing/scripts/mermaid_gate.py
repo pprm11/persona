@@ -2,14 +2,15 @@
 
     python -I mermaid_gate.py PAGE.html|PAGE.md ...   -> prints findings, exit 1 when any is blocking
 
-Flowcharts get every check, state and sequence diagrams the theme check. Every kind gets the type line, accessibility,
-caption and declared color checks. Parsing and rendered contrast are in mermaid_render.py.
+Flowcharts get every check. Every kind gets the type line, light theme, accessibility, caption and declared
+color checks. Parsing and rendered contrast are in mermaid_render.py.
 The width and height are estimates from the layout ranks (longest path from the sources), not a render:
 a figure that passes can still be too wide, and the measure step in diagrams.md stays the final word.
 """
 import html
 import re
 import sys
+import textwrap
 from collections import defaultdict
 
 PRE = re.compile(r"<pre\b[^>]*\bclass\s*=\s*\"[^\"]*\bmermaid\b[^\"]*\"[^>]*>(.*?)</pre\s*>", re.S | re.I)
@@ -43,9 +44,11 @@ KINDS = re.compile(r"(?:flowchart(?:-elk)?|graph|sequenceDiagram|classDiagram(?:
                    r"journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|zenuml|kanban|"
                    r"C4(?:Context|Container|Component|Dynamic|Deployment)|(?:sankey|xychart|block|packet|architecture)-beta)"
                    r"(?![\w-])")
-INIT_DIRECTIVE = re.compile(r"%%\{\s*init\s*:(.*?)\}%%", re.S | re.I)
 HEX = r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])"
-TEXT_VARIABLES = ("textColor", "nodeTextColor", "primaryTextColor", "edgeLabelBackground")
+FRONT_MATTER = re.compile(r"\A\s*---[ \t]*\n(.*?)\n[ \t]*---[ \t]*\n", re.S)
+# themes that draw dark text on light shapes, so the figure does not follow a dark host
+LIGHT_THEME = re.compile(r"[\"']?\btheme\b[\"']?\s*:\s*[\"']?(?:base|neutral|default|forest)\b")
+INIT_BLOCK = re.compile(r"%%\{\s*init(?:ialize)?\s*:(.*?)\}%%", re.S | re.I)
 
 
 class Finding:
@@ -203,8 +206,7 @@ def estimate(fc):
 
 def first_line(src):
     """The first line mermaid reads as the diagram: front matter, init directives, comments and blanks skipped."""
-    src = re.sub(r"\A\s*---\n.*?\n\s*---[ \t]*\n", "", src, flags=re.S)
-    src = INIT_DIRECTIVE.sub("", src)
+    src = INIT_BLOCK.sub("", FRONT_MATTER.sub("", textwrap.dedent(src).strip()))
     return next((line.strip() for line in src.splitlines() if line.strip() and not line.strip().startswith("%%")), "")
 
 
@@ -235,17 +237,18 @@ def low_contrast(foreground, background):
     return ratio if ratio < MIN_CONTRAST else None
 
 
-def color_findings(n, body, values):
+def color_findings(n, body, kind, values):
     """Text and background pairs that the source itself declares."""
     pairs = []
-    for name, style in re.findall(r"^\s*classDef\s+(\S+)\s+(.+)$", body, re.M):
+    for keyword, name, style in re.findall(r"^\s*(classDef|style)\s+(\S+)\s+(.+)$", body, re.M):
         fill = re.search(r"(?:^|,)\s*fill\s*:\s*(" + HEX + ")", style)
         color = re.search(r"(?:^|,)\s*color\s*:\s*(" + HEX + ")", style)
         if fill and color:
-            pairs.append((f"classDef {name}", color.group(1), fill.group(1)))
+            pairs.append((f"{keyword} {name}", color.group(1), fill.group(1)))
     text, back = theme_variable(values, "textColor"), theme_variable(values, "edgeLabelBackground")
-    if text and back and re.fullmatch(HEX, text) and re.fullmatch(HEX, back):
-        pairs.append(("edge label", text, back))
+    # only state diagrams paint their labels with textColor; flowchart edge labels use another variable
+    if kind.startswith("statediagram") and text and back and re.fullmatch(HEX, text) and re.fullmatch(HEX, back):
+        pairs.append(("transition label", text, back))
     found = []
     for name, color, fill in pairs:
         ratio = low_contrast(color, fill)
@@ -257,10 +260,9 @@ def color_findings(n, body, values):
 def check_block(n, src, caption):
     found = []
     body = src.strip()
-    without_init = INIT_DIRECTIVE.sub("", body)
-    type_line = re.search(r"^\s*(flowchart|graph|stateDiagram(?:-v2)?|sequenceDiagram)\b", without_init, re.M | re.I)
-    kind = type_line.group(1).lower() if type_line else ""
+    without_init = INIT_BLOCK.sub("", body)
     head = first_line(body)
+    kind = re.split(r"[\s;]", head, maxsplit=1)[0].lower()
     if not KINDS.match(head):
         found.append(Finding(n, "block", f"the first line must be the diagram type, found '{head[:30]}'; put accTitle: "
                                          "and accDescr: after it, or Mermaid shows the source instead of the figure"))
@@ -268,27 +270,13 @@ def check_block(n, src, caption):
         found.append(Finding(n, "warn", "add accTitle: and accDescr: after the diagram type"))
     if not caption:
         found.append(Finding(n, "block", "no caption line before the figure: <p><strong>Figure: Title.</strong> ...</p>"))
-    lines = [line for line in without_init.splitlines() if not line.strip().startswith("%%")]
-    if kind in ("flowchart", "graph"):
-        has_labels = bool(parse_flowchart("\n".join(lines))["edge_labels"])
-    elif kind.startswith("statediagram"):
-        has_labels = any(re.search(r"--?>\s*[^:]+:\s*\S", line) for line in lines)
-    else:
-        has_labels = False
-    init = INIT_DIRECTIVE.search(body)
-    init_text = init.group(1) if init else ""
-    variables = re.search(r"[\"']?themeVariables[\"']?\s*:\s*\{([^{}]*)\}", init_text)
-    values = variables.group(1) if variables else ""
-    base_theme = re.search(r"[\"']?\btheme\b[\"']?\s*:\s*[\"']base[\"']", init_text)
-    if kind == "sequencediagram" and not base_theme:
-        found.append(Finding(n, "block", 'messages follow the host theme: add "theme": "base" to the init directive'))
-    elif has_labels and not base_theme:
-        required = TEXT_VARIABLES + (("transitionLabelColor",) if kind.startswith("statediagram") else ())
-        missing = [key for key in required if not theme_variable(values, key)]
-        if missing:
-            found.append(Finding(n, "block", 'labels follow the host theme: add "theme": "base" to the init directive, '
-                                             f"or set themeVariables {', '.join(missing)}"))
-    found += color_findings(n, body, values)
+    directives = INIT_BLOCK.findall(body)
+    front = FRONT_MATTER.match(textwrap.dedent(body).strip() + "\n")
+    if not LIGHT_THEME.search("\n".join(directives + ([front.group(1)] if front else []))):
+        found.append(Finding(n, "block", 'no light theme: start with %%{init: {"theme": "base"}}%%, '
+                                         "or a dark host draws near-white text on the light canvas"))
+    variables = re.search(r"[\"']?themeVariables[\"']?\s*:\s*\{([^{}]*)\}", "\n".join(directives))
+    found += color_findings(n, body, kind, variables.group(1) if variables else "")
     if kind not in ("flowchart", "graph"):
         return found
     fc = parse_flowchart(body)

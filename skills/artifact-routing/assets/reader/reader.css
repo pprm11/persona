@@ -111,7 +111,8 @@ button.copy:hover, button.copy:focus-visible { border-color: var(--accent); }
 
 /* Figures: bar, viewer, node popovers, edge highlight */
 .diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; margin: 14px 0; }
-.diagram pre.mermaid { background: none; margin: 0; padding: 8px 12px 12px; }
+/* Figures fix a light theme (mermaid_gate.py), so the drawing sits on a light canvas in both page themes. */
+.diagram pre.mermaid { background: #FFFFFF; margin: 0; padding: 8px 12px 12px; border-radius: 6px; }
 /* Mermaid sizes each label box once, with the page font as it is at that moment. If that font arrives later and wider, the label would be cut off at the box edge; letting it overflow keeps it readable. Never set another font on labels: the box was measured with the page font. */
 .diagram svg foreignObject { overflow: visible; }
 .diagram svg foreignObject > div { overflow: visible !important; }
@@ -135,7 +136,7 @@ details.figtext summary { cursor: pointer; color: var(--muted); font-weight: 600
 #viewer .vh { color: var(--muted); font-size: 12px; }
 #viewer .vbar button { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 4px; padding: 6px 10px; cursor: pointer; font: 13px var(--f-body); }
 #viewer .vstage { flex: 1; overflow: hidden; position: relative; cursor: grab; touch-action: none; }
-#viewer .vinner { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#viewer .vinner { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #FFFFFF; }
 
 /* Phones and narrow windows: the contents become a drawer opened by the Contents button */
 @media (max-width: 960px) {
