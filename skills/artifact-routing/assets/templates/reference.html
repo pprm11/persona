@@ -167,7 +167,7 @@ footer.pagefoot { border-top: 1px solid var(--line); margin-top: 56px; padding-t
 </tbody></table>
 <p><strong>Figure: Files each command touches.</strong> Read left to right: a command reaches a file through the labeled edge. (Legend: rounded box is a command, cylinder is a config or state file, rectangle with a thick border is a log or an Archive file.)</p>
 <div class="diagram" id="figure-map"><pre class="mermaid">
-%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 40, "padding": 6, "diagramPadding": 4}}}%%
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 40, "padding": 6, "diagramPadding": 4}}}%%
 flowchart LR
   accTitle: Files each Driftwood command touches
   accDescr: init writes the config file. run reads the config file, rotates the Live log, writes the Archive and updates the State file. check reads the config file and the Live log. restore reads the Archive and the State file and writes a restored copy.

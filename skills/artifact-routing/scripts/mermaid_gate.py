@@ -2,7 +2,8 @@
 
     python -I mermaid_gate.py PAGE.html|PAGE.md ...   -> prints findings, exit 1 when any is blocking
 
-Flowcharts get every check. Other diagram kinds get the accessibility and caption checks only.
+Flowcharts get every check, state and sequence diagrams the theme check. Every kind gets the type line, accessibility,
+caption and declared color checks. Parsing and rendered contrast are in mermaid_render.py.
 The width and height are estimates from the layout ranks (longest path from the sources), not a render:
 a figure that passes can still be too wide, and the measure step in diagrams.md stays the final word.
 """
@@ -21,6 +22,7 @@ MAX_HEIGHT = 1400
 MAX_LINE = 26
 MAX_LINES = 2
 MAX_EDGE_LABEL = 16
+MIN_CONTRAST = 4.5
 CHAR_PX = 8.4          # mermaid default 16 px sans: average glyph width, rounded up
 NODE_PAD = 34          # padding plus border inside a node box
 LINE_PX = 24
@@ -35,6 +37,15 @@ NODE = re.compile(r'([A-Za-z_][\w-]*)\s*(' + SHAPES + r')')
 # labeled forms ("-- yes -->", "-. maybe .->") first, or "--" alone would match and "yes" would become a node
 ARROW = re.compile(r'\s*(?:--\s[^-]+?\s-->|-\.\s[^.]+?\s\.->|==\s[^=]+?\s==>|<?-\.+->?|<?=+>|<?-{2,}>?|~~~)\s*(?:\|([^|]*)\|)?\s*')
 RESERVED = {"end", "in", "graph", "subgraph", "style", "class", "classDef", "click", "linkStyle", "direction"}
+
+
+KINDS = re.compile(r"(?:flowchart(?:-elk)?|graph|sequenceDiagram|classDiagram(?:-v2)?|stateDiagram(?:-v2)?|erDiagram|"
+                   r"journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|zenuml|kanban|"
+                   r"C4(?:Context|Container|Component|Dynamic|Deployment)|(?:sankey|xychart|block|packet|architecture)-beta)"
+                   r"(?![\w-])")
+INIT_DIRECTIVE = re.compile(r"%%\{\s*init\s*:(.*?)\}%%", re.S | re.I)
+HEX = r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])"
+TEXT_VARIABLES = ("textColor", "nodeTextColor", "primaryTextColor", "edgeLabelBackground")
 
 
 class Finding:
@@ -190,15 +201,69 @@ def estimate(fc):
     return across + pad, down + pad, max(len(v) for v in by_rank.values()) if by_rank else 0
 
 
+def first_line(src):
+    """The first line mermaid reads as the diagram: front matter, init directives, comments and blanks skipped."""
+    src = re.sub(r"\A\s*---\n.*?\n\s*---[ \t]*\n", "", src, flags=re.S)
+    src = INIT_DIRECTIVE.sub("", src)
+    return next((line.strip() for line in src.splitlines() if line.strip() and not line.strip().startswith("%%")), "")
+
+
+def theme_variable(values, key):
+    m = re.search(r"(?:[\"']" + key + r"[\"']|\b" + key + r"\b)\s*:\s*[\"']([^\"']+)[\"']", values)
+    return m.group(1) if m else None
+
+
+def contrast(a, b):
+    """WCAG contrast ratio of two sRGB colors."""
+    def luminance(color):
+        channels = [c / 255 for c in color[:3]]
+        r, g, b_ = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b_
+
+    low, high = sorted((luminance(a), luminance(b)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def low_contrast(foreground, background):
+    """The ratio of two hex colors when it is under the limit, else None."""
+    rgb = []
+    for color in (foreground, background):
+        digits = color.lstrip("#")
+        digits = "".join(c * 2 for c in digits) if len(digits) == 3 else digits
+        rgb.append([int(digits[i:i + 2], 16) for i in (0, 2, 4)])
+    ratio = contrast(*rgb)
+    return ratio if ratio < MIN_CONTRAST else None
+
+
+def color_findings(n, body, values):
+    """Text and background pairs that the source itself declares."""
+    pairs = []
+    for name, style in re.findall(r"^\s*classDef\s+(\S+)\s+(.+)$", body, re.M):
+        fill = re.search(r"(?:^|,)\s*fill\s*:\s*(" + HEX + ")", style)
+        color = re.search(r"(?:^|,)\s*color\s*:\s*(" + HEX + ")", style)
+        if fill and color:
+            pairs.append((f"classDef {name}", color.group(1), fill.group(1)))
+    text, back = theme_variable(values, "textColor"), theme_variable(values, "edgeLabelBackground")
+    if text and back and re.fullmatch(HEX, text) and re.fullmatch(HEX, back):
+        pairs.append(("edge label", text, back))
+    found = []
+    for name, color, fill in pairs:
+        ratio = low_contrast(color, fill)
+        if ratio:
+            found.append(Finding(n, "block", f"{name}: {color} on {fill} reads at {ratio:.1f}:1, limit {MIN_CONTRAST}:1"))
+    return found
+
+
 def check_block(n, src, caption):
     found = []
     body = src.strip()
-    without_init = re.sub(r"%%\{\s*init\s*:.*?\}%%", "", body, flags=re.S | re.I)
+    without_init = INIT_DIRECTIVE.sub("", body)
     type_line = re.search(r"^\s*(flowchart|graph|stateDiagram(?:-v2)?|sequenceDiagram)\b", without_init, re.M | re.I)
     kind = type_line.group(1).lower() if type_line else ""
-    acc = re.search(r"^\s*acc(?:Title|Descr)\b", without_init, re.M)
-    if acc and type_line and acc.start() < type_line.start():
-        found.append(Finding(n, "warn", "move accTitle and accDescr after the diagram type; Mermaid 11 may report No diagram type detected"))
+    head = first_line(body)
+    if not KINDS.match(head):
+        found.append(Finding(n, "block", f"the first line must be the diagram type, found '{head[:30]}'; put accTitle: "
+                                         "and accDescr: after it, or Mermaid shows the source instead of the figure"))
     if not re.search(r"^\s*accTitle\s*:", body, re.M) or not re.search(r"^\s*accDescr\b", body, re.M):
         found.append(Finding(n, "warn", "add accTitle: and accDescr: after the diagram type"))
     if not caption:
@@ -210,17 +275,20 @@ def check_block(n, src, caption):
         has_labels = any(re.search(r"--?>\s*[^:]+:\s*\S", line) for line in lines)
     else:
         has_labels = False
-    if has_labels:
-        required = {"textColor": "#0A0A0A", "edgeLabelBackground": "#FBF9F6"}
-        if kind.startswith("statediagram"):
-            required["transitionLabelColor"] = "#0A0A0A"
-        init = re.search(r"%%\{\s*init\s*:(.*?)\}%%", body, re.S | re.I)
-        variables = re.search(r"[\"']?themeVariables[\"']?\s*:\s*\{([^{}]*)\}", init.group(1)) if init else None
-        values = variables.group(1) if variables else ""
-        missing = [key for key in required if not re.search(r"(?:[\"']" + key + r"[\"']|\b" + key + r"\b)\s*:\s*[\"'][^\"']+?[\"']", values)]
+    init = INIT_DIRECTIVE.search(body)
+    init_text = init.group(1) if init else ""
+    variables = re.search(r"[\"']?themeVariables[\"']?\s*:\s*\{([^{}]*)\}", init_text)
+    values = variables.group(1) if variables else ""
+    base_theme = re.search(r"[\"']?\btheme\b[\"']?\s*:\s*[\"']base[\"']", init_text)
+    if kind == "sequencediagram" and not base_theme:
+        found.append(Finding(n, "block", 'messages follow the host theme: add "theme": "base" to the init directive'))
+    elif has_labels and not base_theme:
+        required = TEXT_VARIABLES + (("transitionLabelColor",) if kind.startswith("statediagram") else ())
+        missing = [key for key in required if not theme_variable(values, key)]
         if missing:
-            example = ", ".join(f'"{key}": "{required[key]}"' for key in missing)
-            found.append(Finding(n, "block", f"edge labels need themeVariables: add {example} to the init directive"))
+            found.append(Finding(n, "block", 'labels follow the host theme: add "theme": "base" to the init directive, '
+                                             f"or set themeVariables {', '.join(missing)}"))
+    found += color_findings(n, body, values)
     if kind not in ("flowchart", "graph"):
         return found
     fc = parse_flowchart(body)

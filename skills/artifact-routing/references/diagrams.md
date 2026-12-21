@@ -21,11 +21,10 @@ A diagram earns its place when it shows a relationship that prose or a table sho
 - **Splitting.** A diagram whose edges cross the whole figure becomes two, for example what passes through a component and what passes around it. A subgraph only where the text already groups.
 - **Size limits.** Up to 14 nodes and 3 subgraphs per figure. Rendered width up to 1,250 px and height up to 1,400 px. Larger shrinks to unreadable text on an empty background. Beyond the limits, split.
 - **Labels.** Up to 26 characters per line and 2 lines per node, up to 16 characters per edge. Break with `<br/>`. Shortening labels gains about 20 percent of width, the rest comes from structure.
-- **Tight layout.** Start flowcharts with `%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%`.
-- **Edge labels.** A dark host theme can put light label text and a translucent gray box on a light page; state transition labels can also disappear.
-  For labeled edges set `themeVariables` in the init directive: `"textColor": "#0A0A0A"`, `"edgeLabelBackground": "#FBF9F6"`;
-  for state diagrams also set `"transitionLabelColor": "#0A0A0A"`. The static gate blocks missing settings.
-  Manual follow-up: render with dark and default themes; check contrast >= 4.5:1 for every non-empty `.edgeLabel span`. This is not automated here.
+- **Tight layout.** Start flowcharts with `%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 30, "padding": 6, "diagramPadding": 4}}}%%`.
+- **First line.** The diagram type (`flowchart LR`, `sequenceDiagram`) is the first line, after only the init directive, front matter and comments. `accTitle:` and `accDescr:` come after it. Before it, Mermaid 11 reports no diagram type and the page shows the raw source. The static gate blocks this.
+- **Theme.** A sequence diagram always sets `"theme": "base"`, because its message text sits on the page. A figure with edge labels or state transition labels sets `"theme": "base"` in the init directive. A dark host theme otherwise puts near-white label text on a light page. The alternative is to set all of `textColor`, `nodeTextColor`, `primaryTextColor` and `edgeLabelBackground` in `themeVariables`, plus `transitionLabelColor` for state diagrams. The static gate blocks a figure that has neither.
+- **Contrast.** Every label reads at 4.5:1 or more against what is painted behind it. The static gate checks the pairs the source declares (`classDef` `fill` and `color`, `textColor` on `edgeLabelBackground`, hex only). `build_page.py --contrast` measures every rendered label in a browser.
 - **Sequence diagrams** start with `autonumber`, so the text can cite "step 4". Add a numbered step list under complex ones.
 - **IDs and terms in labels.** Keep stable IDs and glossary terms in node labels (`R12`, `Router`), so the page can attach the definition on hover.
 
@@ -60,7 +59,8 @@ Use mermaid when it can draw the figure. When a figure is hand-written `<svg>` w
 
 ## Measure and validate
 
-0. `python -I scripts/mermaid_gate.py PAGE.html` checks the limits above without a browser: node and subgraph count, label length and lines, reserved ids, caption, legend, `classDef`, and an estimated width and height from the layout ranks. `build_page.py` runs it on every build and exits 1 on a blocking finding. The estimate can miss a figure that is still too wide, so steps 1 to 4 stay.
+0. `python -I scripts/mermaid_gate.py PAGE.html` checks without a browser: the type line, theme and declared colors, node and subgraph count, label length and lines, reserved ids, caption, legend, `classDef`, and an estimated width and height from the layout ranks. `build_page.py` runs it on every build and exits 1 on a blocking finding. The estimate can miss a figure that is still too wide, so steps 1 to 4 stay.
+   `build_page.py` then parses every figure with Mermaid in a headless browser and fails on a parse error. With `--contrast` it also renders each figure under a dark host theme on a white page and fails on a label under 4.5:1. `python -I scripts/mermaid_render.py PAGE.html [--background '#FBF9F6']` runs the same check alone. It needs Chrome or Edge (`CHROME_PATH` overrides) and `mermaid.min.js` 11.4.1: set `MERMAID_JS` to its path, taken from `npm install` in a copy of `scripts/mermaid`. When either is missing, the build prints `parse check NOT run`; with `--contrast` it fails. Do not publish a page on a `NOT run` line without running step 3.
 1. `python -I scripts/mermaid/extract.py <files>` (Markdown or the built HTML page) writes `diagrams.json` to the current working directory. Copy `measure.html` and `search.js` there before serving it; do not write into the installed skill directory.
 2. Serve that working directory (`python -m http.server`), open `measure.html`, run `await measure({tight: true})` for width and height of each block. Run `await best(1000, 1300)` for the best direction per flowchart.
 3. Parse check: Copy `package.json` and `check.mjs` to a working directory, install its dependencies there, then run `node check.mjs <files>`. All blocks must pass, and a file with zero blocks is a warning to read.
@@ -96,4 +96,4 @@ Design for it. A caption line that is missing breaks the bar and the index. A la
 
 ## Dependencies
 
-The optional Mermaid parser in `scripts/mermaid/check.mjs` requires Node.js and the `jsdom` and `mermaid` packages declared in the adjacent `package.json`. Install them in an isolated local copy when needed. `measure.html` loads Mermaid from a CDN and requires network access and a browser; verify access and third-party terms before use. The Python extraction and other page checks do not require these packages.
+The browser check (`scripts/mermaid_render.py`) needs a Chromium browser and `mermaid.min.js` from the `mermaid` package. The optional Node parser in `scripts/mermaid/check.mjs` requires Node.js and the `jsdom` and `mermaid` packages declared in the adjacent `package.json`. Install them in an isolated local copy when needed. `measure.html` loads Mermaid from a CDN and requires network access and a browser; verify access and third-party terms before use. The Python extraction and other page checks do not require these packages.
