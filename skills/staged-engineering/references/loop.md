@@ -73,7 +73,7 @@ Go on with a working assumption (A#) when the choice can be undone. Record who a
 
 ## Close or stop a stage
 
-1. Draft, then independent reviews. Every review covers the two core outputs, contracts and topology with coupling, with checks CT-1 to CT-9 and TC-1 to TC-5 of [contracts-and-topology](contracts-and-topology.md); a stage with a blocking finding there does not close, whatever else passes. Reviewers do not see each other's findings. Three lenses are enough when the choice is easy to undo. Add lenses for choices that are hard to undo.
+1. Draft, then the stage council ([council](council.md)): independent reviews sized by free quota, after the deterministic gates. Every review covers the two core outputs, contracts and topology with coupling, with checks CT-1 to CT-9 and TC-1 to TC-5 of [contracts-and-topology](contracts-and-topology.md); a stage with a blocking finding there does not close, whatever else passes. Reviewers do not see each other's findings. Three lenses are enough when the choice is easy to undo. Add lenses for choices that are hard to undo.
 2. Fix blocking findings and record the rest. Repeat until none remains.
 3. Stop when findings grow for two rounds, when two fixes with the same premise fail, or when the same premise returns twice. Write the premise, the numbers by round and the cause. Decide if the choice is reversible and in scope; otherwise ask.
 4. Before closing, answer: "what did we learn here that makes an earlier stage wrong?" Write the answer, even when it is "nothing".

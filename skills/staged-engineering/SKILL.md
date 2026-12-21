@@ -53,6 +53,8 @@ Every stage, including the test plan (stage 7), passes three gates before it clo
 - **Correct**: it does what is needed, including when something fails. Evidence: a counterexample, a recalculation, a POC with a negative control, official documentation, a second opinion from another model.
 - **Optimized**: the simplest and cheapest way that gives the same guarantees, with the numbers before and after.
 
+Every stage closes with a built-in council: independent read-only advisors who cannot see one another, findings that count on a majority or with executable evidence, and a focused re-check after the fixes. Its size follows the free quota of each provider account, read through an optional `council.quota_command`. Without one, it uses a stated default. It never goes below the deterministic gates. Run `scripts/council_size.py` before each council; procedure, sizing table and fallback: [references/council.md](references/council.md).
+
 For an individual stage, run the same review loop as for a series. Keep the review receipt with the trace. A trace produced by the author alone cannot close an independent review gate. See the standalone review procedure in `references/quality-gates.md`.
 
 Apply the gates directly if `artifact-routing` is unavailable; the stage-specific criteria, the pass rule and how to run them with several agents are in `references/quality-gates.md`. The brief for the correctness gate is in `references/correctness-brief.md`.
@@ -107,7 +109,7 @@ Did stage 1 or a team decision change? Re-derive in sequence, one stage at a tim
 
 ## Subagents and budget
 
-Use a cheap model for mechanical checks, a mid-tier model to read and write one stage, and the top-tier model only for the final judgment of the series. Readability rewrites run in parallel, one agent per document. The cascade runs in sequence. State at the start how many agents, which model and the ceiling (or "no subagents" when working alone). Without subagents, the cold reader and the final read become L# in the README, with what the author checked instead. A later stage that finds an error in an earlier one fixes the earlier one, records it in the working-layer `changes-<stage>.md` files for both stages, and re-derives what came after (a short cascade). Give each agent one self-contained brief in a file, with the input and output files and the check command it runs before finishing.
+Use a cheap model for mechanical checks, a mid-tier model to read and write one stage, and the top-tier model only for the final judgment of the series. The council of each stage is sized by `scripts/council_size.py` ([council](references/council.md)). Readability rewrites run in parallel, one agent per document. The cascade runs in sequence. State at the start how many agents, which model and the ceiling (or "no subagents" when working alone). Without subagents, the cold reader and the final read become L# in the README, with what the author checked instead. A later stage that finds an error in an earlier one fixes the earlier one, records it in the working-layer `changes-<stage>.md` files for both stages, and re-derives what came after (a short cascade). Give each agent one self-contained brief in a file, with the input and output files and the check command it runs before finishing.
 
 ## Known pitfalls
 
@@ -118,7 +120,7 @@ Use a cheap model for mechanical checks, a mid-tier model to read and write one 
 
 ## Diagrams, page and scripts
 
-This skill bundles two lexical checks, `scripts/check_page.py` (work-file names, local paths, process words, model names, revision history, first-person process, internal codes, repeated numbers, size, diagram count, and with `--stage` the contracts section and the topology and coupling section with their fields) and `scripts/check_spine.py` (spine items per stage, orphans). Their tests are in `tests/`. Everything else below belongs to `artifact-routing`.
+This skill bundles `scripts/council_size.py` (council size from free quota) and two lexical checks, `scripts/check_page.py` (work-file names, local paths, process words, model names, revision history, first-person process, internal codes, repeated numbers, size, diagram count, and with `--stage` the contracts section and the topology and coupling section with their fields) and `scripts/check_spine.py` (spine items per stage, orphans). Their tests are in `tests/`. Everything else below belongs to `artifact-routing`.
 
 When the user asks to turn existing stages into an artifact or to expand an existing handbook, hand off to the installed artifact-routing skill before choosing a page generator. Carry the working artifact, its source inventory, delivery language and interaction requirements into that handoff. A standalone Markdown stage can still be delivered without a page.
 

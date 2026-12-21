@@ -59,6 +59,8 @@ At series end, the coherence reviewer follows the upstream items through all app
 
 ## How to run with several agents
 
+The advisors below form the stage council. Its size, its models and the spread across providers come from `scripts/council_size.py`; majority counting and the re-check are in [council](council.md). At a small tier, merge lenses into fewer advisors instead of dropping a gate.
+
 - Well written: one Sonnet applies the `artifact-routing` writing rules and `preserve.py`; another agent, with no context, answers the stage checklist (questions a cold reader must answer) from the document alone.
 - Correct: one Opus per area with `correctness-brief.md` (algorithms and concurrency; architecture, limits and cost; requirements against the as-is; evidence and POCs) and one Codex with the same scope, without seeing the other findings.
 - Optimized: one Opus with the question "what can be removed, merged, moved to another technology or made cheaper while keeping every R#, AC and invariant", starting with the question most expensive to get wrong: does this piece need to exist? With a measurement script (cost per line, DynamoDB calls and capacity units per path, hops and latency, test suite time).
