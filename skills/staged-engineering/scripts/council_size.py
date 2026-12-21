@@ -53,22 +53,26 @@ def tier_for(free: float, thresholds: dict[str, float]) -> str:
     return "very low"
 
 
-def spread(count: int, providers: list[dict[str, Any]]) -> dict[str, int]:
-    """Advisors per provider by free share: one each first when there are enough, then largest remainder."""
-    ordered = sorted(providers, key=lambda q: -q["remaining"])
-    result = {q["provider"]: 0 for q in ordered}
-    if count >= len(ordered):
-        for q in ordered:
-            result[q["provider"]] = 1
-        count -= len(ordered)
-    total = sum(q["remaining"] for q in ordered)
-    exact = {q["provider"]: count * q["remaining"] / total for q in ordered}
-    for name, value in exact.items():
-        result[name] += int(value)
-    left = count - sum(int(v) for v in exact.values())
-    for name in sorted(exact, key=lambda n: -(exact[n] - int(exact[n])))[:left]:
-        result[name] += 1
-    return {name: n for name, n in result.items() if n}
+def seats_by_provider(usable: list[dict[str, Any]], tiers: dict[str, dict[str, Any]],
+                      thresholds: dict[str, float]) -> list[dict[str, Any]]:
+    """Each account carries the seats and model of its own tier; shares of different accounts never add up.
+
+    The union is capped at the largest council in the tier table and filled round-robin by headroom, so
+    that each account with seats gets one before any account gets a second.
+    """
+    ordered = sorted(usable, key=lambda q: -q["remaining"])
+    own = {q["provider"]: tiers[tier_for(q["remaining"], thresholds)] for q in ordered}
+    cap = max(spec["advisors"] for spec in tiers.values())
+    left = {name: spec["advisors"] for name, spec in own.items()}
+    count = {name: 0 for name in own}
+    taken = 0
+    while taken < cap and any(left.values()):
+        for name in own:
+            if taken < cap and left[name]:
+                count[name] += 1
+                left[name] -= 1
+                taken += 1
+    return [{"provider": name, "count": n, "model": own[name]["model"]} for name, n in count.items() if n]
 
 
 def size_council(quotas: list[dict[str, Any]] | None, config: dict[str, Any]) -> dict[str, Any]:
@@ -86,13 +90,12 @@ def size_council(quotas: list[dict[str, Any]] | None, config: dict[str, Any]) ->
     if not usable:
         return {**plan, "tier": "exhausted", "advisors": [], "cold_read": None, "recheck": None,
                 "note": "no provider has free quota: run the deterministic gates only and record the council as unverified"}
-    tier = tier_for(sum(q["remaining"] for q in usable), thresholds)
+    best = max(usable, key=lambda q: q["remaining"])
+    tier = tier_for(best["remaining"], thresholds)
     spec = tiers[tier]
-    first = max(usable, key=lambda q: q["remaining"])["provider"]
-    advisors = [{"provider": p, "count": n, "model": spec["model"]} for p, n in spread(spec["advisors"], usable).items()]
-    return {**plan, "tier": tier, "advisors": advisors,
-            "cold_read": {"provider": first, "model": spec["model"]} if spec["cold_read"] else None,
-            "recheck": {"provider": first, "model": spec["model"]}}
+    seat = {"provider": best["provider"], "model": spec["model"]}
+    return {**plan, "tier": tier, "advisors": seats_by_provider(usable, tiers, thresholds),
+            "cold_read": dict(seat) if spec["cold_read"] else None, "recheck": dict(seat)}
 
 
 def read_quotas(command: str | list[str]) -> list[dict[str, Any]]:

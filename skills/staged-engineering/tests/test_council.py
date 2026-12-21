@@ -36,14 +36,31 @@ class SizingTests(unittest.TestCase):
                 self.assertEqual(council_size.DETERMINISTIC_GATES, plan["deterministic_gates"])
                 self.assertIsNotNone(plan["recheck"])
 
-    def test_free_share_is_summed_and_spread_across_providers(self):
+    def test_shares_are_not_summed_across_accounts(self):
+        # 0.4 + 0.2 would sum to plenty; each account alone carries only its own tier.
         plan = self.plan([{"provider": "a", "remaining": 0.4}, {"provider": "b", "remaining": 0.2},
                           {"provider": "c", "remaining": 0.01}])
+        self.assertEqual("medium", plan["tier"])
+        seats = {(a["provider"], a["model"]): a["count"] for a in plan["advisors"]}
+        self.assertEqual({("a", "top"): 2, ("b", "mid"): 1}, seats)
+        self.assertIsNone(plan["cold_read"])
+        self.assertEqual({"provider": "a", "model": "top"}, plan["recheck"])
+
+    def test_nearly_exhausted_account_does_not_lift_the_tier(self):
+        plan = self.plan([{"provider": "a", "remaining": 0.05}, {"provider": "b", "remaining": 0.58}])
+        self.assertEqual("medium", plan["tier"])
+        seats = {(x["provider"], x["model"]): x["count"] for x in plan["advisors"]}
+        self.assertEqual({("b", "top"): 2, ("a", "mid"): 1}, seats)
+        self.assertIsNone(plan["cold_read"])
+        self.assertEqual("b", plan["recheck"]["provider"])
+
+    def test_union_is_capped_and_shared_round_robin_by_headroom(self):
+        plan = self.plan([{"provider": "a", "remaining": 0.35}, {"provider": "b", "remaining": 0.73}])
         self.assertEqual("plenty", plan["tier"])
-        counts = {a["provider"]: a["count"] for a in plan["advisors"]}
-        self.assertEqual({"a": 2, "b": 1}, counts)
-        self.assertEqual("a", plan["cold_read"]["provider"])
-        self.assertEqual("a", plan["recheck"]["provider"])
+        seats = {(x["provider"], x["model"]): x["count"] for x in plan["advisors"]}
+        self.assertEqual({("b", "top"): 2, ("a", "top"): 1}, seats)
+        self.assertEqual({"provider": "b", "model": "top"}, plan["cold_read"])
+        self.assertEqual("b", plan["recheck"]["provider"])
 
     def test_spread_gives_each_usable_provider_an_advisor_when_possible(self):
         plan = self.plan([{"provider": "a", "remaining": 0.5}, {"provider": "b", "remaining": 0.45}])

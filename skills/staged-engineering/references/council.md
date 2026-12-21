@@ -21,9 +21,9 @@ The council adapts to the free budget of each harness account. Before a council,
 
 The command prints a JSON list with one entry per provider: `{"provider": "...", "remaining": 0.72, "reset": "<ISO time>"}`. `remaining` is the free fraction of the provider's current window, from 0 to 1. `scripts/council_size.py --config <file>` reads the config. It can also read the file named by the `STAGED_ENGINEERING_CONFIG` environment variable. It runs the command without a shell and prints the plan.
 
-The free share is the sum of `remaining` over providers above the minimum share (default 0.02):
+Each provider is sized by its own `remaining` share, because shares of different accounts have their own windows and never add up. A provider at or below the minimum share (default 0.02) gets nothing. The table gives what one provider can carry:
 
-| Tier | Free share (default threshold) | Council |
+| Tier | Provider's own free share (default threshold) | Seats it can carry |
 |---|---|---|
 | Plenty | 0.6 or more | 3 advisors on the top model, plus a cold read |
 | Medium | 0.3 or more | 2 advisors on the top model |
@@ -31,9 +31,9 @@ The free share is the sum of `remaining` over providers above the minimum share 
 | Very low | below 0.1 | 1 advisor on a mid model, plus the deterministic checks |
 | Exhausted | no provider above the minimum | deterministic checks only; the council is recorded as unverified |
 
-Every tier also gets one re-check advisor on the tier's model.
+The council is the union of the providers' seats, capped at the largest council in the table (3 by default). The council's tier is the tier of the provider with the most headroom, and that provider's tier decides the cold read. Every council also gets one re-check advisor.
 
-- **Spread across providers.** Advisors are spread by free share. When there are at least as many advisors as usable providers, each provider gets one first, and the rest go by largest remainder. The cold read and the re-check go to the provider with the most free quota. Different providers also give independent second opinions.
+- **Spread across providers.** Seats are filled round-robin in order of headroom, so each provider with seats gets one before any gets a second, and each seat runs on its own provider's model tier. For example, 0.05 and 0.58 give a medium council: 2 top seats from the second provider and 1 mid seat from the first. The cold read and the re-check go to the provider with the most headroom. Different providers also give independent second opinions.
 - **No command configured.** The plan uses the stated default tier, medium (2 advisors on the top model), and its note says so. A failing command or invalid output falls back the same way, and its note gives the reason. Put the note in the stage report.
 - **Never below the deterministic gates.** No tier, fallback or empty quota skips them.
 - **Configurable.** `default_tier`, `thresholds`, `min_share` and per-tier `advisors`, `model` and `cold_read` can be overridden in the same config object. "Top" and "mid" are model tiers: the harness or the user's private layer maps them to concrete models.
