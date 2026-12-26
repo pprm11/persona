@@ -72,8 +72,8 @@ open. Say which check passed while the defect lived and whether a test requires 
 ## 5. Correction
 
 When the cause is not proved yet, deliver the plan to get the proof and stop. When another skill called this one
-for the cause, deliver the proof and stop. When only the cause was asked, also list the candidate actions with
-their label and apply none. Otherwise a fix was asked and the cause is proved: apply the root action and its guard.
+for the cause, deliver the proof and stop. When a fix was not requested, list the candidate actions with their
+label and apply none. When a fix was requested and the cause is proved, apply the root action and its guard.
 
 Classify each proposed action:
 - **root**: removes the proven cause.

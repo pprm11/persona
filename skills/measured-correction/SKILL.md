@@ -12,7 +12,7 @@ Choose before diagnosing, and say in one line which one and why.
 - **Staged** ([staged correction](references/staged-correction.md)): the owner asks to approve each step, or the change is hard to undo. Also when a fix for the same symptom already failed, unless the correction is small and easy to undo.
 - **Short** (the rest of this file): everything else, including a small reversible fix that recurs.
 
-If the owner did not ask to approve each step and the size of the correction is not known yet, start short, stop when the cause is proved and choose again before correcting.
+If the owner did not ask to approve each step, the change is not known to be hard to undo and the size of the correction is unknown, start short. Once the cause is proved, choose again before correcting.
 
 ## Diagnose
 
