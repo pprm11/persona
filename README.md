@@ -28,7 +28,7 @@ The CLI reads the published repository. A successful install and appearance in t
 | [humanize](skills/humanize/SKILL.md) | Rewrite a text so it reads well for a human, in the author's voice, with the meaning intact. One pass, no scorer, no agents. Use on /humanize, "humanize this", "make this read better", or before delivering any written piece. When the user asks for the heavy, full or scored version ("with the scorer", "does this sound AI-written?"), use `humanize-heavy` instead. |
 | [humanize-heavy](skills/humanize-heavy/SKILL.md) | Heavy mode of humanize. Iteratively rewrite a text until it passes a deterministic AI-tell scorer plus three context-free AI-detection agents; output stays in the input language. Use only when the user asks for the heavy, full or scored version ("heavy humanize", "with the scorer", "does this sound AI-written?") or a calling skill requires the scored pipeline. The default, unscored pass is the `humanize` skill. |
 | [inline-widgets](skills/inline-widgets/SKILL.md) | Answers the user with inline visual widgets (show_widget) for status, plans, task queues, comparisons, results and numbers. Use whenever the reply has progress, a task or wave list, an option comparison, metrics or a plan. Skip for one-line answers. |
-| [measured-correction](skills/measured-correction/SKILL.md) | Run a measured correction cycle for evaluation failures, including options and before/after comparison. |
+| [measured-correction](skills/measured-correction/SKILL.md) | Correct evaluation failures or defects with a measured before/after comparison. Use the staged form when a fix already failed and the defect came back (unless the correction is small and easy to undo), when the change is hard to undo, or when the owner wants to approve each step. |
 | [publish-pull-request](skills/publish-pull-request/SKILL.md) | Publish an explicitly authorized author-side pull request or update and follow its checks. |
 | [pull-request-description](skills/pull-request-description/SKILL.md) | Write or revise a pull request description that explains behavior, evidence and risk to reviewers. |
 | [pull-request-review](skills/pull-request-review/SKILL.md) | Review an existing pull request as a reviewer and prepare actionable, evidence-backed findings. |
@@ -43,7 +43,7 @@ The CLI reads the published repository. A successful install and appearance in t
 
 ## Workflow boundaries
 
-- `root-cause` proves causes; `measured-correction` owns decisions and before/after evaluation.
+- `root-cause` proves causes; `measured-correction` owns the correction, in a short measured cycle or in stages the owner approves; `staged-engineering` designs systems.
 - `critical-code-review` reviews the author’s local change; `pull-request-review` reviews an existing PR; `pull-request-description` writes its body; `publish-pull-request` handles authorized author publication.
 - `outcome-driven-development` owns outcome, scope, evidence and adoption; `staged-engineering` owns an explicitly requested design series.
 - `decision-rfc` handles one decision; `staged-engineering` handles a traceable design series; `artifact-routing` shapes artifacts and does not invoke the genre workflow back.

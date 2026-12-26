@@ -24,7 +24,8 @@ findings with file:line, severity, a concrete failure scenario and a suggested f
 - **CR2 architecture (Google eng-practices)**: design, layers, duplication, names, complexity, tests that test
   what matters, dead code. Test oracles must be independent: expected values come from a hand-derived literal or
   an independent source; a value recomputed the way the code computes it proves nothing, and a fixture whose
-  expected value mirrors the implementation is a finding. Apply the `ub-mode` metrics to the files in the diff when the tools are available.
+  expected value mirrors the implementation is a finding. For a fix, the new test must fail without it, through
+  the path the defect takes, and the neighbouring cases that were right stay covered. Apply the `ub-mode` metrics to the files in the diff when the tools are available.
 - **CR3 prompts and rules**: contradictions between prompt, condensed rules, tool docstrings and code;
   instructions the model cannot follow; prompt size.
 - **CR4 scope, security and hygiene**: does each hunk belong to the task (branch holds only the task's scope)?

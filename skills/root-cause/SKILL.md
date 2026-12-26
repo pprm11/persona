@@ -9,7 +9,11 @@ Fixing the symptom makes the problem come back in another form. The order is fix
 root fix, guard. A solution appears only at step 5. Before that, every solution idea is rewritten as a cause
 ("missing retry" becomes "the call does not handle a 503").
 
-`root-cause` owns diagnosis and proof.
+`root-cause` owns diagnosis and proof. To correct a defect that already came back, a change that is hard to undo,
+or work the owner approves step by step, let [measured-correction](../measured-correction/SKILL.md), if installed,
+choose the cycle before diagnosing, unless one was already chosen. When a cycle called this skill, do only the
+diagnosis and proof it asked for. If that skill is not installed and the owner wants to approve each step, stop
+before diagnosing, say the staged form is unavailable and ask how to proceed.
 
 ## 1. Problem (the fish head)
 
@@ -44,10 +48,15 @@ For the 1 to 3 causes with the most evidence, ask "why?" until you reach a cause
 
 It usually takes 3 to 5 levels. If the chain leaves the team's control (vendor, customer), stop there and record it.
 
-When two or more causes stay plausible, write for each the observation that would weaken it, then choose one probe
-that tells them apart and change one thing per probe. The number of hypotheses follows the evidence. Two techniques,
-only when they fit: in a chain of components, log once at each boundary to see where the value goes wrong; when a
-test passes alone and fails in the suite, bisect the test order to find the one that pollutes shared state.
+For each plausible cause write the observation that would weaken it. Test the strongest rival before accepting a
+cause, even when one looks obvious, with a probe whose expected results differ between the two. Before each run
+write the prediction, the result that rejects the hypothesis and, when the outcome varies, the number of
+repetitions. Change one thing per probe. A hypothesis that misses its limit falls and stays listed as rejected. The
+number of hypotheses follows the evidence.
+
+Two techniques, only when they fit: in a chain of components, log once at each boundary to see where the value goes
+wrong; when a test passes alone and fails in the suite, bisect the test order to find the one that pollutes shared
+state.
 
 ## 4. Proof
 
@@ -55,7 +64,22 @@ Before fixing, prove the root: reproduce it, find the commit that introduced it,
 root that explains fewer than half of the cases is not the only one: go back to the fishbone. Several roots are
 legitimate; order them by cases. A change that happened at the same time as the problem is correlation, not proof.
 
+Remove the suspected cause and put it back: the failure must go and return. Compare with the cases that came out
+right; a trait as common there does not explain the failure. Then look for the same mechanism elsewhere: for each
+place predict the wrong result, run it and record confirmed, protected (by what) or not run. A place not run stays
+open.
+
+Say which check passed while the defect lived. When a test asserts the wrong behaviour as the correct one, say
+exactly that: the test protects the defect, so a green suite proves nothing here, and the test changes together
+with the fix.
+
 ## 5. Correction
+
+When the cause is not proved yet, deliver the plan to get the proof and stop. The plan covers every check of step
+4: it names each other place with the same mechanism and the wrong result predicted there, and any test that
+protects the defect. When another skill called this one for the cause, deliver the proof and stop. When a fix was
+not requested, list the candidate actions with their label and apply none. When a fix was requested and the cause
+is proved, apply the root action and its guard.
 
 Classify each proposed action:
 - **root**: removes the proven cause.
@@ -76,8 +100,8 @@ widget when there are 3 or more causes; the chain of whys; the root and its proo
 Scale to the size: a small bug fits in 5 lines, an incident or a test-battery result needs the full table.
 
 Exempt: a typo, or an error whose single cause the stack trace or log itself proves. That needs no reproduction
-harness and no list of hypotheses. Even then, answer "why did this get
-through?" to decide the guard.
+harness, no list of hypotheses, no rival test and no step 4 checks beyond rerunning the original case. Even then,
+answer "why did this get through?" to decide the guard.
 
 ## Pitfalls
 
