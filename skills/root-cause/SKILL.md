@@ -10,10 +10,10 @@ root fix, guard. A solution appears only at step 5. Before that, every solution 
 ("missing retry" becomes "the call does not handle a 503").
 
 `root-cause` owns diagnosis and proof. To correct a defect that already came back, a change that is hard to undo,
-or work the owner approves step by step, let [measured-correction](../measured-correction/SKILL.md) choose the
-cycle before diagnosing, if no cycle was chosen yet. When a cycle called this skill, do only the diagnosis and
-proof it asked for. If that skill is not installed and the owner wants to approve each step, stop before
-diagnosing, say the staged form is unavailable and ask how to proceed.
+or work the owner approves step by step, let [measured-correction](../measured-correction/SKILL.md), if installed,
+choose the cycle before diagnosing, unless one was already chosen. When a cycle called this skill, do only the
+diagnosis and proof it asked for. If that skill is not installed and the owner wants to approve each step, stop
+before diagnosing, say the staged form is unavailable and ask how to proceed.
 
 ## 1. Problem (the fish head)
 
@@ -48,10 +48,10 @@ For the 1 to 3 causes with the most evidence, ask "why?" until you reach a cause
 
 It usually takes 3 to 5 levels. If the chain leaves the team's control (vendor, customer), stop there and record it.
 
-Name the strongest rival and test it before accepting a cause, even when one looks obvious. Before each run write
-the prediction, the result that rejects the hypothesis and, when the outcome varies, the number of repetitions.
-Change one thing per probe. A hypothesis that misses its limit falls and stays listed as rejected. The number of
-hypotheses follows the evidence.
+Name the strongest rival and test it before accepting a cause, even when one looks obvious, with a probe whose
+expected results differ between the two. Before each run write the prediction, the result that rejects the
+hypothesis and, when the outcome varies, the number of repetitions. Change one thing per probe. A hypothesis that
+misses its limit falls and stays listed as rejected. The number of hypotheses follows the evidence.
 
 Two techniques, only when they fit: in a chain of components, log once at each boundary to see where the value goes
 wrong; when a test passes alone and fails in the suite, bisect the test order to find the one that pollutes shared
@@ -71,8 +71,9 @@ open. Say which check passed while the defect lived and whether a test requires 
 ## 5. Correction
 
 Stop after step 4 when the cause is not proved yet, when only the cause was asked, or when another skill called
-this one for the cause. Deliver the proof, or the plan to get it. With a proved cause, list the candidate actions
-with their label and apply none.
+this one for the cause: deliver the proof, or the plan to get it, and list the candidate actions of a proved cause
+with their label, applying none. Otherwise, when a fix was asked and the cause is proved, apply the root action and
+its guard.
 
 Classify each proposed action:
 - **root**: removes the proven cause.
@@ -93,8 +94,8 @@ widget when there are 3 or more causes; the chain of whys; the root and its proo
 Scale to the size: a small bug fits in 5 lines, an incident or a test-battery result needs the full table.
 
 Exempt: a typo, or an error whose single cause the stack trace or log itself proves. That needs no reproduction
-harness and no list of hypotheses. Even then, answer "why did this get
-through?" to decide the guard.
+harness, no list of hypotheses, no rival test and no step 4 checks beyond rerunning the original case. Even then,
+answer "why did this get through?" to decide the guard.
 
 ## Pitfalls
 
