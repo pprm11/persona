@@ -67,13 +67,19 @@ legitimate; order them by cases. A change that happened at the same time as the 
 Remove the suspected cause and put it back: the failure must go and return. Compare with the cases that came out
 right; a trait as common there does not explain the failure. Then look for the same mechanism elsewhere: for each
 place predict the wrong result, run it and record confirmed, protected (by what) or not run. A place not run stays
-open. Say which check passed while the defect lived and whether a test requires the defect.
+open.
+
+Say which check passed while the defect lived. When a test asserts the wrong behaviour as the correct one, say
+exactly that: the test protects the defect, so a green suite proves nothing here, and the test changes together
+with the fix.
 
 ## 5. Correction
 
-When the cause is not proved yet, deliver the plan to get the proof and stop. When another skill called this one
-for the cause, deliver the proof and stop. When a fix was not requested, list the candidate actions with their
-label and apply none. When a fix was requested and the cause is proved, apply the root action and its guard.
+When the cause is not proved yet, deliver the plan to get the proof and stop. The plan covers every check of step
+4: it names each other place with the same mechanism and the wrong result predicted there, and any test that
+protects the defect. When another skill called this one for the cause, deliver the proof and stop. When a fix was
+not requested, list the candidate actions with their label and apply none. When a fix was requested and the cause
+is proved, apply the root action and its guard.
 
 Classify each proposed action:
 - **root**: removes the proven cause.
