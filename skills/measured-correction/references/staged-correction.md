@@ -5,7 +5,7 @@ One deliverable per stage, then stop. Only the owner's clear yes to that deliver
 | Stage | Deliverable | Passes when | Come back here when |
 |---|---|---|---|
 | 1 Plan | Scope, stages, budget, who decides | Every request of the owner has a stage | A request has no stage |
-| 2 Problem | Each sign with an example, count, uncertainty and unclear cases; what is in, out and unknown | An outsider understands it, with no cause or solution in it | A new sign, or a wrong count |
+| 2 Problem | Each sign with a paraphrased example that exposes no real record, count, uncertainty and unclear cases; what is in, out and unknown | An outsider understands it, with no cause or solution in it | A new sign, or a wrong count |
 | 3 Cause | Per sign, the proof or "not proved"; the rejected hypotheses; the other places with the same mechanism; the check that let it pass | Every sign in scope has a cause that passes the checks below. A sign without proof stays in this stage with a plan to get it, unless the owner takes it out of scope; a yes does not replace proof | A failure no proved cause explains |
 | 4 Scenarios | The expected result per combination and order of events, with "unknown" apart from "no" and today's right cases included | Every reachable case has a test or a reason to be out | A case outside the list, or a doubt about a rule |
 | 5 Today | Who writes and reads each fact, why each odd rule exists, what else changes if it is touched | Each effect is proved, refuted or suspected, and becomes a check in stage 6; nothing is proposed | A reader or effect not on the map |
@@ -20,4 +20,4 @@ One deliverable per stage, then stop. Only the owner's clear yes to that deliver
 
 ## Stage 3 checks
 
-Use [root-cause](../../root-cause/SKILL.md) through step 4 if installed. Otherwise: write the prediction, the rejecting limit and the repetitions before each run; change one thing at a time; remove and restore the suspected cause; test the strongest rival; compare with the cases that came out right; run a prediction in each other place with the same mechanism; find the check that passed while the defect lived, and any test that requires it.
+Use [root-cause](../../root-cause/SKILL.md) through step 4 if installed. Otherwise: write the prediction, the rejecting limit and the repetitions before each run; change one thing at a time; reproduce the failure, remove the suspected cause and put it back: the failure must go and return, or the cause is not proved; test the strongest rival; compare with the cases that came out right; run a prediction in each other place with the same mechanism; find the check that passed while the defect lived, and any test that requires it.

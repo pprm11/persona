@@ -48,10 +48,11 @@ For the 1 to 3 causes with the most evidence, ask "why?" until you reach a cause
 
 It usually takes 3 to 5 levels. If the chain leaves the team's control (vendor, customer), stop there and record it.
 
-Name the strongest rival and test it before accepting a cause, even when one looks obvious, with a probe whose
-expected results differ between the two. Before each run write the prediction, the result that rejects the
-hypothesis and, when the outcome varies, the number of repetitions. Change one thing per probe. A hypothesis that
-misses its limit falls and stays listed as rejected. The number of hypotheses follows the evidence.
+For each plausible cause write the observation that would weaken it. Test the strongest rival before accepting a
+cause, even when one looks obvious, with a probe whose expected results differ between the two. Before each run
+write the prediction, the result that rejects the hypothesis and, when the outcome varies, the number of
+repetitions. Change one thing per probe. A hypothesis that misses its limit falls and stays listed as rejected. The
+number of hypotheses follows the evidence.
 
 Two techniques, only when they fit: in a chain of components, log once at each boundary to see where the value goes
 wrong; when a test passes alone and fails in the suite, bisect the test order to find the one that pollutes shared
@@ -70,10 +71,9 @@ open. Say which check passed while the defect lived and whether a test requires 
 
 ## 5. Correction
 
-Stop after step 4 when the cause is not proved yet, when only the cause was asked, or when another skill called
-this one for the cause: deliver the proof, or the plan to get it, and list the candidate actions of a proved cause
-with their label, applying none. Otherwise, when a fix was asked and the cause is proved, apply the root action and
-its guard.
+When the cause is not proved yet, deliver the plan to get the proof and stop. When another skill called this one
+for the cause, deliver the proof and stop. When only the cause was asked, also list the candidate actions with
+their label and apply none. Otherwise a fix was asked and the cause is proved: apply the root action and its guard.
 
 Classify each proposed action:
 - **root**: removes the proven cause.
