@@ -128,6 +128,8 @@ Diagram rules, the published page, linking and the check scripts (`permalinks.py
 
 ## Related
 
+- A defect that keeps returning, corrected step by step, belongs to `measured-correction`, when installed; this
+  skill designs systems.
 - `artifact-routing` (optional): how each document is written, built and checked.
 - A humanize or de-AI writing skill, for text that does not read as machine-written.
 - A task-card skill, for the tasks that follow the HLD.
