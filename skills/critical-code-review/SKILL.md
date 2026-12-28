@@ -1,6 +1,6 @@
 ---
 name: critical-code-review
-description: "Review a branch before push through four lenses, with scope audit and corrections. Use for a very critical code review or a review before pushing; reviewing an existing PR as a reviewer is a separate skill."
+description: "Review a branch before push through five lenses, with scope audit and corrections. Use for a very critical code review or a review before pushing; reviewing an existing PR as a reviewer is a separate skill."
 ---
 
 # Critical code review
@@ -38,6 +38,18 @@ findings with file:line, severity, a concrete failure scenario and a suggested f
   unmet requirement, or an existing weakness that the change now exposes or depends on, is judged by its impact
   like any other finding, whoever wrote the old code. When every requirement is met, say so with the mapping and
   add no gap of your own; without a spec, note that.
+- **CR5 purpose and honest proof**: three questions.
+  - *Is the objective clear?* From the title and description alone, say in one sentence the problem, who has it and
+    how one sees that it is solved. Then compare with the diff; a missing part or an outdated text is a finding.
+  - *Does it solve the problem?* For each claim, show the problem without the change and its absence with it, from
+    the same trigger. Say whether the change acts where the behavior is decided or only on a message, a label or one
+    phrase. A claim with no run is reported as unproved.
+  - *Was anything bent only to pass?* List each test deleted, skipped, marked as expected failure or given a weaker
+    assertion, each raised baseline, tolerance or timeout, each retired case and regenerated snapshot, and each
+    production branch that exists only for a test input. Each needs a reason: a recorded decision that changed the
+    behavior, or the same check now made in a named place. For a suspicious branch, change the words or values of the
+    test input and keep its meaning; the result must stay right. Separate the author's edits from those that a merge
+    with the base brought. A loosened check with no reason that hides a defect or a behavior change blocks the push.
 
 ## 3. Triage and correction
 
